@@ -27,6 +27,62 @@ function overviewMetrics(online) {
   return items.join("");
 }
 
+// Первый запуск: храним только свёрнутость подсказки. Наличие конфигурации и первое
+// подключение определяет сервер, поэтому после перезагрузки не создаётся второй клиент.
+const setupKey = "awgr.setup.hide:" + location.pathname;
+let setupHidden = false, firstDevice = null;
+try { setupHidden = localStorage.getItem(setupKey) === "1"; } catch { /* нет хранилища */ }
+
+function connectionGuide(direct) {
+  const c = S.clients[0];
+  if (S.clients.length > 1 || (c && (!c.enabled || !c.has_config))) {
+    firstDevice = null;
+    return "";
+  }
+  if (headerState()[0] !== "ok") return ""; // при неполадке сначала разбираемся с сообщением о сервере
+  if (c && clientOnline(c) && firstDevice === c.public_key) {
+    return `<section class="panel setup-complete" role="status">
+      <span class="setup-num">${symbol("check")}</span>
+      <div><h2>${esc(t("setup.connected"))}</h2><p>${esc(t("setup.congrats", { name: c.name || c.ip }))}</p></div>
+      <button class="btn" id="setup-done">${esc(t("setup.finish"))}</button></section>`;
+  }
+  if (c && (!c.awaiting_first || c.live?.handshake)) {
+    firstDevice = null;
+    return "";
+  }
+  if (setupHidden) return `<button class="btn ghost setup-show" id="setup-toggle">${symbol("devices")} ${esc(t("setup.show"))}</button>`;
+  firstDevice = c?.public_key || null;
+  const step = (n, title, hint) => {
+    const current = c ? 2 : 1;
+    return `<li${n === current ? ' aria-current="step"' : ""}>
+      <span class="setup-num${n < current ? " done" : ""}" aria-hidden="true">${n < current ? symbol("check", 17) : esc(fmtNum(n))}</span>
+      <div><strong>${esc(t(title))}</strong><p>${esc(t(hint))}</p></div></li>`;
+  };
+  return `<section class="panel setup" aria-labelledby="setup-title">
+    <div class="setup-intro">
+      <div class="setup-label">${symbol("devices", 23)} ${esc(t("setup.label"))}</div>
+      <h2 id="setup-title">${esc(t(c ? "setup.resume" : "setup.start"))}</h2>
+      <p>${esc(c ? t("setup.ready", { name: c.name || c.ip }) : t(direct ? "setup.direct" : "setup.custom"))}</p>
+      <div class="setup-actions">
+        <button class="btn primary" id="setup-start">${c ? "" : symbol("add", 18)}${esc(t(c ? "setup.open" : "setup.create"))}</button>
+        <button class="btn ghost" id="setup-toggle">${esc(t("setup.hide"))}</button>
+      </div>
+    </div>
+    <ol class="setup-steps">
+      ${step(1, "setup.create", "setup.device")}
+      ${step(2, "setup.import", "setup.scan")}
+      ${step(3, "setup.enable", "setup.check")}
+    </ol>
+  </section>`;
+}
+
+function setupOptions() {
+  const option = (tab, hint) => `<button class="setup-option" data-goto="${tab}">
+    ${symbol(tab, 23)}<span><strong>${esc(t("tab." + tab))}</strong><span>${esc(t(hint))}</span></span>${symbol("next", 17)}</button>`;
+  return `<div><h2>${esc(t("setup.options"))}</h2>
+    <div class="panel">${option("exits", "setup.exits")}${option("routing", "setup.routing")}</div></div>`;
+}
+
 function viewOverview() {
   const counts = {}, assigned = {};
   for (const c of S.clients) {
@@ -82,8 +138,18 @@ function viewOverview() {
     ? `<ul class="events">${evs.slice(0, 12).map((e) => `<li><time>${esc(fmtTime(e.t))}</time><span class="${e.level}">${esc(e.msg)}${e.n > 1 ? ` <span class="muted">×${esc(fmtNum(e.n))}</span>` : ""}</span></li>`).join("")}</ul>`
     : `<p class="muted small">${esc(t("ov.log_empty"))}</p>`;
 
-  return `
-  <div class="metrics panel" id="metrics">${overviewMetrics(onlineCount())}</div>
+  const direct = !S.routing.rules.length && isDirect(S.routing.default) && !balOn();
+  const guide = connectionGuide(direct);
+  const metrics = `<div class="metrics panel" id="metrics">${overviewMetrics(onlineCount())}</div>`;
+  const log = `<div class="panel panel-pad ov-log">${ev}</div>`;
+  if (!S.clients.length && (!S.target || serverMissing())) {
+    return `${metrics}<div class="section-head"><h2>${esc(t("ov.log"))}</h2></div>${log}`;
+  }
+  if (guide && !setupHidden && !S.upstreams.length && direct) {
+    return `${guide}${metrics}<div class="setup-more">${setupOptions()}
+      <div><h2>${esc(t("ov.log"))}</h2>${log}</div></div>`;
+  }
+  return `${guide}${metrics}
   <div class="ov-grid">
     <div class="section-head ov-head ov-h1"><div><h2>${esc(t("ov.title"))}</h2><p class="muted small">${esc(t("ov.subtitle"))}</p></div>
       <button class="btn primary" data-goto="exits" data-add>${symbol("add", 17)}${esc(t("ov.add_exit"))}</button></div>
@@ -99,7 +165,7 @@ function viewOverview() {
           : th("ov.everything_bal_down", { exit: effChip(S.global_effective, S.routing.default) })}</div>
       </div>
       <div class="section-head log-head"><h2>${esc(t("ov.log"))}</h2></div>
-      <div class="panel panel-pad ov-log">${ev}</div>
+      ${log}
     </div>
   </div>`;
 }
@@ -129,6 +195,18 @@ async function applyCountry(cc, b) {
 }
 
 bind.overview = () => {
+  const start = $("#setup-start"), toggle = $("#setup-toggle"), done = $("#setup-done");
+  if (start) start.onclick = () => {
+    if (firstDevice) editClient(firstDevice, "connect");
+    else addClient();
+  };
+  if (toggle) toggle.onclick = () => {
+    setupHidden = !setupHidden;
+    try { localStorage.setItem(setupKey, setupHidden ? "1" : "0"); } catch { /* нет хранилища */ }
+    render();
+    ($("#setup-start") || $("#setup-toggle"))?.focus({ preventScroll: true });
+  };
+  if (done) done.onclick = () => { firstDevice = null; render(); };
   // общий переход: закрывает вопрос в полосе сверху и прокручивает наверх; «Добавить выход» сразу открывает окно (П64)
   $$("[data-goto]").forEach((b) => b.onclick = () => {
     goTab(b.dataset.goto);

@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen" alt="Dependencies: Python standard library only">
 </p>
 
-# AWG Router
+# AWG
 
 Based on [AWG Router](https://github.com/r-slashslash/AWG-Router) 1.26.0 (MIT). This edition installs and updates from **slobys/awg-ui**.
 
@@ -37,6 +37,8 @@ The installer sets up everything, including Docker Compose, and prints the panel
 AWGR_REPO=slobys/awg-ui awg-router update
 ```
 
+**Connect your first device.** In Overview, create a client for one device. In [AmneziaWG](https://docs.amnezia.org/documentation/alternative-clients/), scan the QR code or import the downloaded `.conf` file. Switch on the tunnel and wait for the panel to show the connection. On a fresh server you can skip exits and routing.
+
 ```
                                ┌── RU / CN / IR ──────────► internet (this server's IP)
  clients ──AWG──► this server ─┤
@@ -50,7 +52,7 @@ AWGR_REPO=slobys/awg-ui awg-router update
 
 ## Cascade VPN (double VPN): local traffic direct, the rest through a server abroad
 
-AWG Router makes your AmneziaWG server the entry point of a cascade. Clients connect to it only, and the server decides where each connection leaves for the internet:
+AWG makes your AmneziaWG server the entry point of a cascade. Clients connect to it only, and the server decides where each connection leaves for the internet:
 - traffic to the countries, networks or sites you choose goes out directly from the entry server, with its local IP and no detour;
 - everything else goes through a second AmneziaWG server (or a SOCKS5 proxy) in another country and reaches the internet from that server's IP;
 - there can be several exits: different lists to different servers, or a separate exit for a single client;
@@ -123,7 +125,7 @@ Details are in [How routing works](#how-routing-works).
 - Backup and restore in one file: panel settings, exits, rules, client keys and the AmneziaWG server config — handy for moving to another server. The server's own addresses (incoming, outgoing, the panel address) and its name stay as they are on the server you restore to: after a reinstall, enter them again before restoring. The downloaded file can be encrypted with a password. The bot can also send a backup to Telegram every day or week, encrypted with a password if you set one.
 - The panel shows its version, tells you when an update is out and updates itself with one button (or `awg-router update` on the server). Only a released version is installed, and its archive is checked against its checksum.
 - Can be installed on a phone: **System → Install on a phone** shows a QR code and how to add the panel to the home screen, where it opens like an app.
-- Languages: English, Russian, Chinese and Persian. The language follows the browser or system setting, and a manual choice is remembered.
+- Languages: English, Russian, Chinese and Persian. The default is Simplified Chinese. This browser remembers your language choice.
 
 <p align="center">
   <img src="docs/screenshots/client-connect.png" alt="Connecting a client with a QR code" width="420">
@@ -157,7 +159,7 @@ If port 80 is already taken by nginx or Apache, the installer shows the small fi
 The rest is automatic: a password, the panel image, the certificate. The image is downloaded ready-made from GitHub's registry (ghcr.io), so the server doesn't have to reach Alpine and GitHub sources, which are filtered in some countries; if the download fails, the image is built on the server as before (`AWGR_BUILD=1` always builds it). At the end it prints the link and password:
 
 ```
-  AWG Router is ready
+  AWG is ready
   Link:     https://203.0.113.5:4721/3f9a1c2e7b6d/
   Password: Xk3vQ9mT2pLw8ZrA
   Let's Encrypt certificate valid until 2026-11-04 08:15, renews automatically
@@ -253,7 +255,7 @@ Limitations:
 - If you change server-side parameters in the panel (S1–S4, H1–H4, header protection key), whatever else manages this container doesn't learn about it: clients it makes won't connect until it reads the parameters back from the server.
 - An AmneziaWG container the panel didn't make doesn't start by itself after a reboot: the panel turns its Docker restart policy off and starts it once the panel is up, with its rules (otherwise the container came up first, and for a few seconds clients went direct, past the exits). So while the panel isn't running, that server doesn't come up after a reboot. **When the panel is stopped → Send everything direct**, uninstalling the panel and a rollback to a release before 1.26.0 give the container its own restart policy back. The panel's own container and a server on the host put the panel's rules up before the VPN starts and start on their own. Such a container that crashed (or was killed for lack of memory) the panel starts again itself; one stopped with a Docker command (`docker stop`) stays stopped until the server reboots or Docker restarts.
 
-If the AWG Router installer created the container, its configs live on the host in `/opt/awg-router/awg-server/data` and survive re-creating the container.
+If the AWG installer created the container, its configs live on the host in `/opt/awg-router/awg-server/data` and survive re-creating the container.
 
 ### AmneziaWG on the host
 

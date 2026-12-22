@@ -5,6 +5,104 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
+// Пустой сервер и первое подключение без записи в демо-панель. Для окна клиента
+// используем настоящую конфигурацию My phone, а состояние рукопожатия задаём явно.
+async function firstRun(browser, url) {
+  const page = await browser.newPage({locale: "en-US", viewport: {width: 1280, height: 900}});
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.setDefaultTimeout(7000);
+  await page.goto(url.href);
+  await page.waitForSelector("#login-pass");
+  assert.equal(await page.title(), "AWG");
+  assert.equal(await page.inputValue("#lang-login"), "zh");
+  await page.selectOption("#lang-login", "en");
+  await page.reload();
+  assert.equal(await page.inputValue("#lang-login"), "en");
+  await page.selectOption("#lang-login", "zh");
+  await page.fill("#login-pass", "demo-password");
+  await page.click("#login-form button");
+  await page.waitForSelector("#metrics");
+  assert.match(await page.title(), / · AWG$/);
+  const base = await page.evaluate(() => S);
+  assert.ok(base.demo);
+  const phone = base.clients.find(c => c.name === "My phone");
+  assert.ok(phone.has_config);
+  const data = {...base, clients: [], upstreams: [], routing: {...base.routing, default: "direct", rules: [], balance: {}},
+    global_effective: "direct", events: [], tag: null};
+  let created = 0;
+  await page.route("**/api/state", route => route.fulfill({json: data}));
+  await page.route("**/api/users", route => {
+    assert.equal(route.request().method(), "POST");
+    created++;
+    data.clients = [{...phone, enabled: true, awaiting_first: true, name: route.request().postDataJSON().name, live: {handshake: 0}}];
+    return route.fulfill({json: {public_key: phone.public_key}});
+  });
+  const poll = () => page.evaluate(() => refresh(true));
+  await poll();
+  assert.equal(await page.textContent("#setup-title"), "连接第一台设备");
+  assert.equal(await page.locator(".setup-steps [aria-current]").count(), 1);
+  await page.click("#setup-toggle");
+  await page.reload();
+  await page.waitForSelector(".setup-show");
+  await page.click("#setup-toggle");
+  data.target.exists = false;
+  await poll();
+  assert.equal(await page.locator("#setup-start").count(), 0);
+  assert.ok(await page.locator('.banner [data-goto="server"]').isVisible());
+  data.target.exists = true;
+  await poll();
+  for (const lang of ["en", "fa", "ru", "zh"]) {
+    await page.selectOption("#lang-top", lang);
+    await page.click("#theme-btn");
+    for (const size of [16, 20]) {
+      await page.evaluate(n => { document.documentElement.style.fontSize = n + "px"; }, size);
+      for (const width of [320, 390, 768, 900, 1120, 1440]) {
+        await page.setViewportSize({width, height: 844});
+        const fits = await page.evaluate(() => [...document.querySelectorAll("html, .setup, .setup-steps, .setup-option, .setup-actions, .setup-more")]
+          .every(el => el.scrollWidth <= el.clientWidth + 1));
+        assert.ok(fits, [lang, width, size].join(" "));
+      }
+    }
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.click("#setup-start");
+  await page.keyboard.press("Escape");
+  await page.click("#setup-start");
+  await page.fill("#n-name", "手机 <b>test</b>");
+  await page.click("#n-save");
+  await page.waitForSelector("#first-status");
+  await page.waitForSelector("#modal .qr");
+  assert.equal(await page.textContent("#first-status"), "等待设备连接");
+  assert.ok((await page.locator("#c-dl").boundingBox()).y < (await page.locator("#modal .qr").boundingBox()).y);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await page.waitForSelector("#setup-start");
+  assert.equal(await page.textContent("#setup-title"), "继续连接设备");
+  assert.equal(await page.locator(".setup-intro p b").count(), 0);
+  await page.click("#setup-start");
+  await page.waitForSelector("#modal .qr");
+  assert.equal(created, 1);
+  await page.click(".first-apps summary");
+  assert.equal(await page.locator(".first-apps a:visible").count(), 3);
+  const qr = await page.locator("#modal .qr").elementHandle();
+  data.clients[0].live.handshake = data.now;
+  data.clients[0].awaiting_first = false;
+  await poll();
+  assert.equal(await page.textContent("#first-status"), "设备已连接");
+  assert.ok(await qr.evaluate(el => el.isConnected));
+  await page.keyboard.press("Escape");
+  await page.click("#setup-done");
+  await page.waitForSelector(".ov-grid");
+  data.clients[0].live = null;
+  await poll();
+  assert.equal(await page.locator("#setup-start").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("First connection, saved language and 48 guide layouts checked");
+}
+
 async function check(page, url) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -93,6 +191,7 @@ async function check(page, url) {
   const path = await page.evaluate(() => new URL(S.clients.find(c => c.name === "My phone").share_url).pathname);
   await page.goto(new URL(path, url).href);
   await page.waitForSelector("#share-status");
+  assert.match(await page.title(), / · AWG$/);
   await page.locator(".connect-actions summary").click();
   for (const width of [390, 1280]) {
     await page.setViewportSize({width, height: 900});
@@ -106,8 +205,9 @@ async function check(page, url) {
 (async () => {
   const url = new URL(process.argv[2]);
   assert.equal(url.hostname, "127.0.0.1");
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({channel: process.env.AWG_TEST_CHANNEL});
   try {
+    await firstRun(browser, url);
     const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: "light"});
     await check(page, url);
     const touch = await browser.newPage({ viewport: {width: 1440, height: 900}, colorScheme: "light", hasTouch: true, isMobile: true });

@@ -178,7 +178,7 @@ app_autostart_back() {
     done
     _target="${_here:-$INSTALL_DIR}"
     [ -f "$_target/docker-compose.yml" ] || _target="$INSTALL_DIR"
-    echo "Downloading AWG Router from github.com/$REPO into $_target …"
+    echo "Downloading AWG from github.com/$REPO into $_target …"
     fetch_code "$_target" || exit 1
     if [ "$_update" = 1 ]; then
       rollback_note "$_target"
@@ -349,7 +349,7 @@ print_info() {
   [ -f "$DIR/data/status.json" ] && url=$(python3 -c "import json;print(json.load(open('$DIR/data/status.json'))['url'])" 2>/dev/null || true)
   [ -n "$url" ] || url="?"
   printf '\n%s════════════════════════════════════════════════════════%s\n' "$G" "$N"
-  printf '%s  AWG Router is ready%s\n' "$B" "$N"
+  printf '%s  AWG is ready%s\n' "$B" "$N"
   printf '%s════════════════════════════════════════════════════════%s\n' "$G" "$N"
   if [ "$access" = "ssh" ]; then
     echo "  The panel is reachable only through an SSH tunnel."
@@ -588,7 +588,7 @@ uninstall() {
   if [ -n "$amn" ] && our_container "$amn"; then srv=container
   elif [ "$(envget AWG_MODE)" = host ] && [ -f "$HOSTCONF" ]; then srv=host
   fi
-  ask "Remove AWG Router? Type yes: " ""
+  ask "Remove AWG? Type yes: " ""
   [ "$REPLY" = yes ] || die "Cancelled: nothing was changed."
   local drop=0
   if [ -n "$srv" ]; then

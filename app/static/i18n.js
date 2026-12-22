@@ -385,7 +385,7 @@ const I18N = {
     "ov.everything_else": "默认 — {exit}",
     "ov.log": "日志", "ov.log_empty": "暂无事件。",
     "cl.empty": "还没有客户端。",
-    "cl.title": "客户端", "cl.subtitle": "点击客户端可为其选择出口或设置专属规则",
+    "cl.title": "客户端", "cl.subtitle": "点击客户端名称查看二维码、下载配置或管理设备",
     "cl.search": "按名称或 IP 搜索", "cl.col_name": "名称", "cl.col_ip": "VPN IP",
     "cl.col_activity": "活动", "cl.col_exit": "默认出口",
     "cl.unnamed": "未命名", "cl.custom_tag": "专属规则", "cl.online": "在线", "cl.manual": "手动指定",
@@ -917,9 +917,9 @@ Object.assign(I18N.en, {
 
 Object.assign(I18N.zh, {
   "tab.server": "服务器",
-  "cl.add": "添加客户端", "cl.add_title": "新客户端", "cl.name": "名称", "cl.name_ph": "小王的手机", "cl.name_required": "请输入客户端名称",
+  "cl.add": "添加客户端", "cl.add_title": "新客户端", "cl.name": "设备名称", "cl.name_ph": "我的手机", "cl.name_required": "请输入客户端名称",
   "cl.add_hint": "将创建密钥和地址，配置可立即用于连接。", "cl.create": "创建",
-  "cl.empty_hint2": "点击「添加客户端」。",
+  "cl.empty_hint2": "为每台设备添加一个客户端，然后在设备上扫码或导入配置文件。",
   "cl.disabled_tag": "已停用", "cl.v_connect": "连接", "cl.v_route": "路由", "cl.v_manage": "管理",
   "cl.qr_hint": "在 AmneziaVPN 或 AmneziaWG 应用中扫描二维码，或发送 .conf 文件。",
   "cl.download": "下载 .conf", "cl.copy_link": "复制 vpn:// 链接", "cl.copy_conf": "复制配置",
@@ -1460,7 +1460,7 @@ Object.assign(I18N.ru, {
   "bk.warn": "Текущие настройки будут заменены. Если сомневаетесь, сначала скачайте копию текущего состояния.",
   "bk.restore_btn": "Восстановить", "bk.done": "Настройки восстановлены",
   "bk.done_server": "Настройки и сервер восстановлены, сервер перезапускается",
-  "err.backup_format": "Это не файл резервной копии AWG Router",
+  "err.backup_format": "Это не файл резервной копии AWG",
   "err.backup_kind": "Копия сделана в другом режиме сервера — восстановите без сервера", "err.backup_subnet": "Подсеть копии ({backup}) не та, что у этого контейнера AmneziaWG ({now}), а в нём её не сменить — восстановите без сервера или верните подсеть на прежнем сервере",
   "err.backup_field": "Резервная копия повреждена: неверное поле {field}",
   "err.quota": "Лимит — число гигабайт больше нуля", "err.share_gone": "Ссылка недействительна",
@@ -1520,7 +1520,7 @@ Object.assign(I18N.en, {
   "bk.warn": "Current settings will be replaced. If unsure, download a backup of the current state first.",
   "bk.restore_btn": "Restore", "bk.done": "Settings restored",
   "bk.done_server": "Settings and server restored, the server is restarting",
-  "err.backup_format": "This is not an AWG Router backup file",
+  "err.backup_format": "This is not an AWG backup file",
   "err.backup_kind": "The backup was made in a different server mode — restore without the server", "err.backup_subnet": "The backup's subnet ({backup}) differs from that of this AmneziaWG container ({now}), which can't be changed in it — restore without the server or change the subnet back on the old server",
   "err.backup_field": "The backup is damaged: invalid field {field}",
   "err.quota": "The limit must be a number of gigabytes above zero", "err.share_gone": "This link is not valid",
@@ -1580,7 +1580,7 @@ Object.assign(I18N.zh, {
   "bk.warn": "当前设置将被替换。如有疑虑，请先下载当前状态的备份。",
   "bk.restore_btn": "恢复", "bk.done": "设置已恢复",
   "bk.done_server": "设置和服务器已恢复，服务器正在重启",
-  "err.backup_format": "这不是 AWG Router 的备份文件",
+  "err.backup_format": "这不是 AWG 的备份文件",
   "err.backup_kind": "该备份来自不同的服务器模式——请在不恢复服务器的情况下恢复", "err.backup_subnet": "备份的子网（{backup}）与此 AmneziaWG 容器的子网（{now}）不同，而后者无法更改——请在不恢复服务器的情况下恢复，或在原服务器上改回子网",
   "err.backup_field": "备份已损坏：字段 {field} 无效",
   "err.quota": "限额应为大于零的 GB 数", "err.share_gone": "此链接无效",
@@ -1640,7 +1640,7 @@ Object.assign(I18N.fa, {
   "bk.warn": "تنظیمات فعلی جایگزین می‌شوند. اگر مطمئن نیستید، اول از وضعیت فعلی پشتیبان بگیرید.",
   "bk.restore_btn": "بازیابی", "bk.done": "تنظیمات بازیابی شد",
   "bk.done_server": "تنظیمات و سرور بازیابی شدند، سرور در حال راه‌اندازی دوباره است",
-  "err.backup_format": "این فایل پشتیبان AWG Router نیست",
+  "err.backup_format": "این فایل پشتیبان AWG نیست",
   "err.backup_kind": "این پشتیبان در حالت دیگری از سرور ساخته شده — بدون سرور بازیابی کنید", "err.backup_subnet": "زیرشبکهٔ پشتیبان ({backup}) با زیرشبکهٔ این کانتینر AmneziaWG ({now}) فرق دارد و در آن عوض نمی‌شود — بدون سرور بازیابی کنید یا زیرشبکه را روی سرور قبلی برگردانید",
   "err.backup_field": "نسخهٔ پشتیبان خراب است: فیلد {field} نامعتبر است",
   "err.quota": "سقف باید عددی بزرگ‌تر از صفر به گیگابایت باشد", "err.share_gone": "این لینک معتبر نیست",
@@ -2127,30 +2127,152 @@ Object.assign(I18N.fa, {
   "ex.delete_hint": "همهٔ موارد بالا به گزینهٔ انتخاب‌شده منتقل می‌شوند. جایی که مناسب نیست، پشتیبان خروجی حذف‌شده یا «مستقیم» قرار می‌گیرد و سقف خروجی «فقط اعلان» می‌شود.",
 });
 
+/* Первое подключение */
+Object.assign(I18N.zh, {
+  "setup.apps": "下载 AmneziaWG",
+  "setup.label": "快速开始",
+  "setup.start": "连接第一台设备",
+  "setup.direct": "默认通过这台服务器上网，无需先设置出口或路由。",
+  "setup.custom": "新设备将沿用当前的出口和路由设置。",
+  "setup.create": "创建客户端",
+  "setup.device": "每台设备单独创建，名称可填「我的手机」。",
+  "setup.import": "导入配置",
+  "setup.scan": "在设备上安装 AmneziaWG，扫码或导入 .conf 文件。",
+  "setup.enable": "开启连接",
+  "setup.check": "在应用里开启连接，面板会自动显示在线状态。",
+  "setup.resume": "继续连接设备",
+  "setup.ready": "「{name}」的配置已生成。重新打开二维码，就能继续连接。",
+  "setup.open": "查看二维码和配置",
+  "setup.hide": "收起引导",
+  "setup.show": "打开连接指南",
+  "setup.options": "更多设置（可选）",
+  "setup.exits": "想用另一台服务器或代理的 IP 上网时，在这里添加。",
+  "setup.routing": "为不同的网站或网段指定出口。",
+  "setup.waiting": "等待设备连接",
+  "setup.connected": "设备已连接",
+  "setup.congrats": "「{name}」已连接。以后可在「客户端」查看状态或重新下载配置。",
+  "setup.finish": "完成",
+  "setup.other": "用另一台设备连接",
+  "setup.other_hint": "打开 AmneziaWG，添加隧道并扫描此二维码。",
+  "setup.same": "用当前设备连接",
+  "setup.same_hint": "下载配置文件，在 AmneziaWG 中从文件导入。",
+  "setup.private": "二维码和文件都包含私钥，请勿公开分享。",
+  "setup.advanced": "高级设置与分享",
+  "setup.trouble": "没连上？检查配置中的服务器地址，并确认防火墙已放行对应的 UDP 端口。",
+});
+Object.assign(I18N.en, {
+  "setup.apps": "Get AmneziaWG",
+  "setup.label": "Quick start",
+  "setup.start": "Connect your first device",
+  "setup.direct": "Your server is ready. Traffic goes through this server’s IP. You can skip exits and routing for now.",
+  "setup.custom": "New devices use your existing exit and routing settings.",
+  "setup.create": "Create a client",
+  "setup.device": "Give each device its own profile, for example “My phone”.",
+  "setup.import": "Import the profile",
+  "setup.scan": "Install AmneziaWG on the device and scan the QR code or import the .conf file.",
+  "setup.enable": "Connect",
+  "setup.check": "Switch on the connection in the app. The panel will show when your device comes online.",
+  "setup.resume": "Finish connecting",
+  "setup.ready": "The profile for “{name}” is ready. Reopen its QR code instead of creating another client.",
+  "setup.open": "Show QR code and file",
+  "setup.hide": "Hide guide",
+  "setup.show": "Show connection guide",
+  "setup.options": "Optional settings",
+  "setup.exits": "Add another server or proxy to use its IP address.",
+  "setup.routing": "Choose which exit to use for specific sites or networks.",
+  "setup.waiting": "Waiting for device",
+  "setup.connected": "Device connected",
+  "setup.congrats": "“{name}” is connected. Open Clients to check its status or download the profile again.",
+  "setup.finish": "Done",
+  "setup.other": "On another device",
+  "setup.other_hint": "Open AmneziaWG, add a tunnel and scan this QR code.",
+  "setup.same": "On this device",
+  "setup.same_hint": "Download the profile and import it from a file in AmneziaWG.",
+  "setup.private": "The QR code and file contain a private key. Keep both private.",
+  "setup.advanced": "Advanced settings and sharing",
+  "setup.trouble": "Still offline? Check the server address in the profile and allow its UDP port in the firewall.",
+});
+Object.assign(I18N.ru, {
+  "setup.apps": "Скачать AmneziaWG",
+  "setup.label": "Быстрый старт",
+  "setup.start": "Подключите первое устройство",
+  "setup.direct": "Сервер готов. Для выхода в интернет используется его IP. Выходы и правила пока не нужны.",
+  "setup.custom": "Новое устройство унаследует текущие настройки выходов и маршрутизации.",
+  "setup.create": "Создать клиента",
+  "setup.device": "Для каждого устройства нужен свой профиль. Назовите первый, например, «Мой телефон».",
+  "setup.import": "Импортируйте конфигурацию",
+  "setup.scan": "Установите AmneziaWG на устройстве и отсканируйте QR-код или импортируйте файл .conf.",
+  "setup.enable": "Включите подключение",
+  "setup.check": "Включите соединение в приложении. Панель сама покажет, когда устройство подключится.",
+  "setup.resume": "Завершите подключение",
+  "setup.ready": "Конфигурация «{name}» готова. Откройте QR-код ещё раз, создавать клиента заново не нужно.",
+  "setup.open": "Открыть QR-код и файл",
+  "setup.hide": "Скрыть подсказки",
+  "setup.show": "Как подключиться",
+  "setup.options": "Дополнительно",
+  "setup.exits": "Добавьте другой сервер или прокси, чтобы выходить через его IP.",
+  "setup.routing": "Выберите выход для отдельных сайтов или сетей.",
+  "setup.waiting": "Ожидание подключения",
+  "setup.connected": "Устройство подключено",
+  "setup.congrats": "«{name}» подключено. Во вкладке «Клиенты» можно проверить статус и снова скачать конфигурацию.",
+  "setup.finish": "Готово",
+  "setup.other": "На другом устройстве",
+  "setup.other_hint": "Откройте AmneziaWG, добавьте туннель и отсканируйте этот QR-код.",
+  "setup.same": "На этом устройстве",
+  "setup.same_hint": "Скачайте конфигурацию и импортируйте её из файла в AmneziaWG.",
+  "setup.private": "QR-код и файл содержат закрытый ключ. Не публикуйте их.",
+  "setup.advanced": "Настройки и доступ",
+  "setup.trouble": "Нет связи? Проверьте адрес сервера в конфигурации и откройте соответствующий UDP-порт в межсетевом экране.",
+});
+Object.assign(I18N.fa, {
+  "setup.apps": "دریافت AmneziaWG",
+  "setup.label": "شروع سریع",
+  "setup.start": "اولین دستگاه را وصل کنید",
+  "setup.direct": "سرور آماده است. فعلاً با IP همین سرور به اینترنت وصل می‌شوید و نیازی به تنظیم خروجی یا مسیریابی نیست.",
+  "setup.custom": "دستگاه تازه از تنظیمات فعلی خروجی و مسیریابی استفاده می‌کند.",
+  "setup.create": "ساخت کلاینت",
+  "setup.device": "برای هر دستگاه یک نمایه بسازید. مثلاً نام اولی را «گوشی من» بگذارید.",
+  "setup.import": "وارد کردن تنظیمات",
+  "setup.scan": "برنامهٔ AmneziaWG را روی دستگاه نصب کنید و کد QR را اسکن یا فایل \u2066.conf\u2069 را وارد کنید.",
+  "setup.enable": "برقراری اتصال",
+  "setup.check": "اتصال را در برنامه روشن کنید. وضعیت آنلاین به‌طور خودکار در پنل نمایش داده می‌شود.",
+  "setup.resume": "ادامهٔ اتصال دستگاه",
+  "setup.ready": "تنظیمات «{name}» آماده است. کد QR را دوباره باز کنید و نیازی به ساخت دوبارهٔ کلاینت نیست.",
+  "setup.open": "نمایش کد QR و فایل",
+  "setup.hide": "بستن راهنما",
+  "setup.show": "راهنمای اتصال",
+  "setup.options": "تنظیمات اختیاری",
+  "setup.exits": "برای استفاده از IP یک سرور یا پراکسی دیگر، آن را اینجا اضافه کنید.",
+  "setup.routing": "برای سایت‌ها یا شبکه‌های خاص خروجی تعیین کنید.",
+  "setup.waiting": "در انتظار اتصال دستگاه",
+  "setup.connected": "دستگاه متصل شد",
+  "setup.congrats": "«{name}» وصل شد. وضعیت و فایل تنظیمات در بخش کلاینت‌ها در دسترس است.",
+  "setup.finish": "پایان",
+  "setup.other": "روی دستگاه دیگر",
+  "setup.other_hint": "در AmneziaWG یک تونل اضافه و این کد QR را اسکن کنید.",
+  "setup.same": "روی همین دستگاه",
+  "setup.same_hint": "تنظیمات را دانلود و در AmneziaWG از فایل وارد کنید.",
+  "setup.private": "کد QR و فایل حاوی کلید خصوصی هستند. آن‌ها را عمومی نکنید.",
+  "setup.advanced": "تنظیمات پیشرفته و اشتراک‌گذاری",
+  "setup.trouble": "وصل نشد؟ نشانی سرور در تنظیمات را بررسی کنید و درگاه UDP آن را در دیوارهٔ آتشی باز کنید.",
+});
+
 /* ======================================================================= API */
-/* Язык: по языку браузера/системы. Запоминается только ручной выбор,
-   и только если он отличается от языка браузера — иначе панель следует за браузером. */
-const LANG_KEY = "awgr.lang";
-function browserLang() {
-  const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
-  for (const tag of list) {
-    const l = String(tag).slice(0, 2).toLowerCase();
-    if (I18N[l]) return l;
-  }
-  return "en";
-}
+/* Первый вход — на китайском. Сохраняем явный выбор, даже если он совпадает с языком браузера. */
+const LANG_KEY = "awgr.lang", DEFAULT_LANG = "zh";
+const supportedLang = (l) => Object.prototype.hasOwnProperty.call(LANGS, l);
 let LANG = (() => {
-  try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) return s; } catch { /* нет хранилища */ }
-  return browserLang();
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (supportedLang(saved)) return saved;
+  } catch { /* нет хранилища */ }
+  return DEFAULT_LANG;
 })();
 
 function setLang(l, chosenByUser = false) {
-  LANG = I18N[l] ? l : "en";
+  LANG = supportedLang(l) ? l : DEFAULT_LANG;
   if (chosenByUser) {
-    try {
-      if (LANG === browserLang()) localStorage.removeItem(LANG_KEY);
-      else localStorage.setItem(LANG_KEY, LANG);
-    } catch { /* нет хранилища */ }
+    try { localStorage.setItem(LANG_KEY, LANG); } catch { /* нет хранилища */ }
   }
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANGS[LANG].dir;

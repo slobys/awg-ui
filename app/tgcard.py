@@ -143,7 +143,7 @@ def needed(texts: dict) -> dict[str, list[str]]:
         for ch in CHARS + (NAME_EXTRA if style in NAME_STYLES else ""):
             out[f"{style}|*|{ch}"] = ["g", style, "", ch]
     for word in {s for _, _, s in LOGOS.values()}:
-        out[f"{word}|*|AWG Router"] = ["p", word, "", "AWG Router"]
+        out[f"{word}|*|AWG"] = ["p", word, "", "AWG"]
     for name in ICONS:
         for size in ICON_SIZES:
             out[f"icon{size}|{name}"] = ["i", name, size]
@@ -424,7 +424,7 @@ class Painter:
     def logo(self, kind: str, x: int, y: int) -> int:
         """Логотип слева направо и в персидском (имя продукта); x — левый край в раскладке слева направо."""
         w, h, word = LOGOS[kind]
-        wm = self.at.get(f"{word}|*|AWG Router")
+        wm = self.at.get(f"{word}|*|AWG")
         total = w + 20 + round(wm.adv)
         if self.rtl:
             x = W - x - total

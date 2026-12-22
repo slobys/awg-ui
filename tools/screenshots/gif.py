@@ -39,7 +39,7 @@ ARROW = [(0, 0), (0, 19), (5, 14.5), (8.5, 22), (12, 20.5), (8.5, 13), (14, 13)]
 
 # (строка, пауза после неё в мс). Разметка: [b]жирный[/], [g]зелёный[/], [c]голубой жирный[/]
 INSTALL = [
-    ("Downloading AWG Router from github.com/slobys/awg-ui into /opt/awg-router …", 900),
+    ("Downloading AWG from github.com/slobys/awg-ui into /opt/awg-router …", 900),
     ("", 0), ("[b]▸ Checking the system[/]", 400),
     ("  [g]✓[/] Ubuntu 24.04.4 LTS", 250),
     ("  [g]✓[/] Kernel module ifb (speed limits)", 250),
@@ -55,7 +55,7 @@ INSTALL = [
     ("", 0), ("[b]▸ Starting[/]", 300),
     ("  Waiting for start-up and the certificate (up to 5 minutes)…", 2200),
     ("", 0), ("[g]" + "═" * 56 + "[/]", 0),
-    ("[b]  AWG Router is ready[/]", 0),
+    ("[b]  AWG is ready[/]", 0),
     ("[g]" + "═" * 56 + "[/]", 0),
     (f"  Link:     [c]{URL}[/]", 0),
     (f"  Password: [b]{PASSWORD}[/]", 0),

@@ -409,6 +409,9 @@ document.addEventListener("click", (e) => {
 /* ================================================================ значки */
 // Линейные значки панели. Подпись остаётся обычным текстом и меняется вместе с языком.
 const SYMBOLS = {
+  devices: "M14 15H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1 M9 15v4m-4 0h7 M16 9h5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1 M18 18.5h1",
+  check: "M4 12.5 9.5 18 20 6",
+  next: "m9 5 7 7-7 7",
   overview: "M3 5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M14 5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z M3 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M14 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z",
   clients: "M13 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z M2.5 20v-1c0-3 3-5 7-5s7 2 7 5v1z M16 4.7a3.5 3.5 0 0 1 0 6.6 M18 14.7Q22 16 22 20h-2.5",
   exits: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20 M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20z",
@@ -475,7 +478,7 @@ function codeDigits(v) {
 
 /* ================================================================ вход */
 function showLogin() {
-  document.title = "AWG Router";       // адрес и название сервера — только после входа
+  document.title = "AWG";       // адрес и название сервера — только после входа
   pollOn = false;
   clearTimeout(pollTimer);
   // окно над окном (окно правила) закрыло бы экран входа, и пароль печатался бы в его поле (П60)
@@ -725,16 +728,18 @@ function sysmonHtml() {
 /* вкладка браузера: название сервера из настроек, без него — адрес сервера (#38: несколько серверов открыты разом) */
 function renderTitle() {
   const name = (S.settings && S.settings.panel_name) || (S.panel && S.panel.ip) || "";
-  const title = name ? `${name} · AWG Router` : "AWG Router";
+  const title = name ? `${name} · AWG` : "AWG";
   if (document.title !== title) document.title = title;
   $("#server-name").textContent = name;
   $("#server-version").textContent = S.version?.current ? "v" + S.version.current : "";
 }
-function onlineCount() {
-  return S.clients.filter((c) => c.enabled && c.live?.handshake && S.now - c.live.handshake < 180).length;
+function clientOnline(c) {
+  return !!(c?.enabled && c.live?.handshake && S.now - c.live.handshake < 180);
 }
+function onlineCount() { return S.clients.filter(clientOnline).length; }
 function renderStatus() {
   renderTitle();
+  updateConnectionStatus();
   const tg = S.target;
   const online = onlineCount();
   renderBrandTraffic();

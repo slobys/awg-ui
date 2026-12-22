@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from app import limits, notify, tgbot  # noqa: E402
 from tests.test_v19 import FakeTG, button, cfg, msg  # noqa: E402
 from app import panel  # noqa: E402
-from app.api import telegram  # noqa: E402
+from app.api import state, telegram  # noqa: E402
 
 
 class BotUiTest(unittest.TestCase):
@@ -126,9 +126,13 @@ class FirstSeenTest(unittest.TestCase):
         return next(c for c in panel.engine.clients if c["public_key"] == self.pk)
 
     def test_waits_then_fires_once(self):
+        def waiting():
+            return next(c["awaiting_first"] for c in state.get_state(None)["clients"] if c["public_key"] == self.pk)
+
         self.assertIn(self.pk, panel.store.snapshot()["await_first"])
         self.client()["live"] = {"handshake": 0}
         limits.first_seen(panel.engine)
+        self.assertTrue(waiting())
         self.assertEqual(self.events, [])
         self.client()["live"] = {"handshake": int(time.time())}
         limits.first_seen(panel.engine)
@@ -136,6 +140,7 @@ class FirstSeenTest(unittest.TestCase):
         self.assertEqual([m.key for m in self.events], ["ev.client_first"])
         self.assertEqual(self.events[0].p["pk"], self.pk)
         self.assertNotIn(self.pk, panel.store.snapshot().get("await_first", {}))
+        self.assertFalse(waiting())
 
     def test_old_or_deleted_is_dropped(self):
         self.client()["live"] = {"handshake": 0}

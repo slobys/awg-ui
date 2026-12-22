@@ -1,6 +1,6 @@
 {
-  "name": "AWG Router",
-  "short_name": "AWG Router",
+  "name": "AWG",
+  "short_name": "AWG",
   "description": "AmneziaWG panel",
   "start_url": "../",
   "scope": "../",

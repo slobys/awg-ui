@@ -416,7 +416,7 @@ def render(lang: str, key: str, host: str = "", **params) -> str:
     body = tx.get(key) or TEXTS["en"][key]
     # за один проход: «{date}» в имени клиента раньше заменялся датой следующего параметра
     body = re.sub(r"\{(\w+)\}", lambda m: str(params[m.group(1)]) if m.group(1) in params else m.group(0), body)
-    return (f"AWG Router · {host}\n" if host else "AWG Router\n") + body
+    return (f"AWG · {host}\n" if host else "AWG\n") + body
 
 
 # Насколько часы сервера впереди часов Telegram (по заголовку Date его ответов), в секундах.
@@ -837,7 +837,7 @@ class Notifier:
         except Exception:  # noqa: BLE001
             host = ""
         try:
-            self.q.put_nowait((c["token"], c["chat_id"], (f"AWG Router · {host}\n" if host else "AWG Router\n")
+            self.q.put_nowait((c["token"], c["chat_id"], (f"AWG · {host}\n" if host else "AWG\n")
                                + build(c["lang"]), c["via"], None, time.time()))
         except queue.Full:
             log.warning("notify queue is full, message dropped")

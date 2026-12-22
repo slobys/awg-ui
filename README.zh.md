@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen" alt="Dependencies: Python standard library only">
 </p>
 
-# AWG Router
+# AWG
 
 基于 [AWG Router](https://github.com/r-slashslash/AWG-Router) 1.26.0（MIT）开发。此版本的一键安装和在线更新均来自 **slobys/awg-ui**。
 
@@ -37,6 +37,8 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 AWGR_REPO=slobys/awg-ui awg-router update
 ```
 
+**连接第一台设备**　登录后，在「概览」点击「创建客户端」，每台设备单独命名。在设备上安装 [AmneziaWG](https://docs.amnezia.org/documentation/alternative-clients/)，扫描二维码或导入下载的 `.conf` 文件，开启连接。面板显示「设备已连接」后即可使用。新服务器默认直连，无需先添加出口或配置路由。
+
 ```
 客户端 ──AWG──► 本服务器
   ├── RU / CN / IR ─────────► 互联网（本服务器 IP）
@@ -50,7 +52,7 @@ AWGR_REPO=slobys/awg-ui awg-router update
 
 ## 级联 VPN（双重 VPN / 中转）：国内流量直连，国外流量走境外服务器
 
-AWG Router 让你的 AmneziaWG 服务器成为级联的入口（中转服务器）。客户端只连接它，由服务器决定每个连接从哪里出到互联网：
+AWG 让你的 AmneziaWG 服务器成为级联的入口（中转服务器）。客户端只连接它，由服务器决定每个连接从哪里出到互联网：
 - 访问中国大陆的网站和服务直接从入口服务器出去，使用国内 IP，不绕路境外；
 - 其他所有流量经第二台境外 AmneziaWG 服务器（或 SOCKS5 代理）转发，以它的 IP 访问互联网；
 - 出口可以有多个：不同列表走不同服务器，或者给单个客户端单独的出口；
@@ -123,7 +125,7 @@ AWG Router 让你的 AmneziaWG 服务器成为级联的入口（中转服务器�
 - 单文件备份与恢复：面板设置、出口、规则、客户端密钥和 AmneziaWG 服务器配置——便于迁移到其他服务器。服务器自己的地址（入站、出站、面板地址）和名称保持为恢复所在服务器上的值：重新安装后，请在恢复之前重新填写它们。下载的文件可以用密码加密。机器人还可以每天或每周把备份发送到 Telegram，设置密码后备份会被加密。
 - 面板会显示自己的版本，在有更新时提示，并可一键更新（或在服务器上运行 `awg-router update`）。只会安装已发布的版本，其归档会按校验和检查。
 - 可以把面板安装到手机：**系统 → 安装到手机** 会显示二维码以及如何把面板添加到主屏幕，之后它会像应用一样打开。
-- 界面语言：英语、俄语、中文和波斯语。语言跟随浏览器或系统设置，手动选择的语言会被记住。
+- 界面语言：英语、俄语、中文和波斯语。首次打开默认显示简体中文，浏览器会记住你手动选择的语言。
 
 <p align="center">
   <img src="docs/screenshots/client-connect.png" alt="用二维码连接客户端" width="420">
@@ -157,7 +159,7 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 其余全部自动完成：密码、面板镜像和证书。镜像从 GitHub 的镜像仓库（ghcr.io）直接下载现成的，因此服务器无需访问在某些国家被过滤的 Alpine 和 GitHub 源；如果下载失败，镜像会像以前一样在服务器上构建（`AWGR_BUILD=1` 表示始终构建）。最后会显示链接和密码：
 
 ```
-  AWG Router is ready
+  AWG is ready
   Link:     https://203.0.113.5:4721/3f9a1c2e7b6d/
   Password: Xk3vQ9mT2pLw8ZrA
   Let's Encrypt certificate valid until 2026-11-04 08:15, renews automatically
@@ -253,7 +255,7 @@ AmneziaWG 容器——面板自己的容器（`amnezia-awg2`，由安装程序�
 - 如果在面板中修改服务器端参数（S1–S4、H1–H4、头部保护密钥），其他管理此容器的工具不会知道：在它从服务器重新读取参数之前，它新建的客户端将无法连接。
 - 不是由面板创建的 AmneziaWG 容器在重启后不会自行启动：面板会关闭它的 Docker 重启策略，并在面板运行后连同自己的规则一起启动它（否则容器会先启动，客户端会有几秒钟直连、绕过出口）。因此面板未运行时，这个服务器在重启后不会启动。**面板停止时 → 全部改为直连**、卸载面板以及回退到 1.26.0 之前的版本，都会恢复容器原来的重启策略。面板自己的容器和主机上的服务器会在 VPN 启动之前就设好面板的规则，并会自行启动。这样的容器崩溃后（包括因内存不足被系统终止的）由面板自行重新启动；用 Docker 命令（`docker stop`）停止的容器，在服务器重启或 Docker 重启之前面板不会启动它。
 
-如果容器由 AWG Router 安装程序创建，其配置保存在主机的 `/opt/awg-router/awg-server/data` 中，重新创建容器后依然保留。
+如果容器由 AWG 安装程序创建，其配置保存在主机的 `/opt/awg-router/awg-server/data` 中，重新创建容器后依然保留。
 
 ### 主机上的 AmneziaWG
 

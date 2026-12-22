@@ -41,7 +41,7 @@ function viewClients() {
   clientParts = null;
   const head = `
     <div class="section-head">
-      <p class="muted small">${esc(t("cl.subtitle"))}</p>
+      <p class="muted small">${esc(t(S.clients.length ? "cl.subtitle" : "setup.device"))}</p>
       <div class="add-row">
         ${S.clients.length ? `<input type="search" id="client-search" aria-label="${esc(t("cl.search"))}" placeholder="${esc(t("cl.search"))}">
           <select id="client-sort" aria-label="${esc(t("cl.sort"))}">${CLIENT_SORTS.map((k) =>
@@ -54,7 +54,7 @@ function viewClients() {
   const rowList = sortedClients().map((c) => {
     const live = c.live || {};
     const age = live.handshake ? S.now - live.handshake : null;
-    const online = c.enabled && age != null && age < 180;
+    const online = clientOnline(c);
     const p = c.policy;
     const tags = (!c.enabled ? `<span class="tag tag-off">${esc(t("cl.disabled_tag"))}</span>` : "") +
       (p.rules_mode === "custom" ? `<span class="tag">${esc(t("cl.custom_tag"))}</span>` : "") +
@@ -240,7 +240,7 @@ function addClient() {
   openModal(t("cl.add_title"), `
     <label class="field"><span>${esc(t("cl.name"))}</span>
       <input type="text" id="n-name" maxlength="60" placeholder="${esc(t("cl.name_ph"))}" autofocus>
-      <span class="hint">${esc(t("cl.add_hint"))}</span>
+      <span class="hint">${esc(t(S.clients.length ? "cl.add_hint" : "setup.device"))}</span>
     </label>${hostSelect("n-host", "", "cl.host_new_hint")}`,
   `<button class="btn" data-close>${esc(t("btn.cancel"))}</button><button class="btn primary" id="n-save">${esc(t("cl.create"))}</button>`);
   const go = async () => {
@@ -260,7 +260,7 @@ function addClient() {
       if ($("#n-host") && $("#n-host").value) body.host = $("#n-host").value;
       const r = await api("POST", "users", body);
       await refresh();
-      toast(t("toast.client_added", { name }));
+      if (S.clients.length !== 1 || !S.clients[0].awaiting_first) toast(t("toast.client_added", { name }));
       editClient(r.public_key, "connect");
     } catch (e) { toast(e.message, true); $("#n-save").disabled = false; }
   };
@@ -349,11 +349,48 @@ async function copyText(text) {
   toast(t("toast.copied"));
 }
 
+// Окно с QR-кодом остаётся открытым во время опроса. Обновляем только статус, не сам QR-код.
+function updateConnectionStatus() {
+  const status = $("#modal[open] #first-status");
+  if (!status) return;
+  const c = S.clients.find((client) => client.public_key === status.dataset.pk);
+  const online = clientOnline(c) && pollFails < OFFLINE_AFTER;
+  const text = online ? t("setup.connected") : pollFails >= OFFLINE_AFTER ? t("status.offline")
+    : !c || !c.enabled ? t("cl.disabled_tag") : t("setup.waiting");
+  if (status.textContent !== text) status.textContent = text;
+  status.classList.toggle("online", online);
+  $("#first-help").hidden = online;
+  const trouble = $("#first-trouble");
+  if (trouble) trouble.hidden = online;
+}
+
+// Только прямые ссылки на приложения. Адрес панели и данные клиента не отправляются.
+function appDownloads() {
+  return `<details class="first-apps"><summary>${esc(t("setup.apps"))}</summary>
+    <div dir="ltr">
+      <a href="https://apps.apple.com/app/amneziawg/id6478942365" target="_blank" rel="noopener noreferrer">iOS / macOS</a>
+      <a href="https://play.google.com/store/apps/details?id=org.amnezia.awg" target="_blank" rel="noopener noreferrer">Android</a>
+      <a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases/latest" target="_blank" rel="noopener noreferrer">Windows</a>
+    </div></details>`;
+}
+
 function editClient(pk, section = null) {
   const c = S.clients.find((x) => x.public_key === pk);
   if (!c) return;
   const draft = { outbound: c.policy.outbound, rules_mode: c.policy.rules_mode, note: c.policy.note,
     rules: c.policy.rules_mode === "custom" ? structuredClone(c.policy.rules) : copyRules(S.routing.rules) };
+  const first = S.clients.length === 1 && c.enabled && c.has_config && c.awaiting_first && !c.live?.handshake;
+  const options = hostSelect("c-host", c.host || "") + '<div id="c-cps-box"></div>';
+  const conn = '<div id="c-conn"></div>';
+  const connect = first ? `
+    <div class="first-connection">
+      <div class="first-head"><strong role="status" id="first-status" data-pk="${esc(pk)}"></strong>
+        ${appDownloads()}</div>
+      <div id="first-help">${esc(t("setup.check"))}</div>
+    </div>
+    ${conn}
+    <details class="first-options"><summary>${esc(t("setup.advanced"))}</summary>${options}${clientLinks(c)}</details>`
+    : options + conn + clientLinks(c);
   let view = section || (c.has_config ? "connect" : "route");
   const L = c.limits || {};
   openModal(c.name || c.ip, `
@@ -363,7 +400,7 @@ function editClient(pk, section = null) {
       <button type="button" data-v="route">${esc(t("cl.v_route"))}</button>
       <button type="button" data-v="manage">${esc(t("cl.v_manage"))}</button>
     </div>
-    <div id="c-pane-connect" class="c-pane">${hostSelect("c-host", c.host || "")}<div id="c-cps-box"></div><div id="c-conn"></div>${clientLinks(c)}</div>
+    <div id="c-pane-connect" class="c-pane">${connect}</div>
     <div id="c-pane-route" class="c-pane">
       <label class="field"><span>${esc(t("cl.default_exit"))}</span>
         <select id="c-out">${outOptions(draft.outbound, { inherit: t("out.inherit_now", { exit: exitName(S.routing.default) }) })}</select>
@@ -403,6 +440,7 @@ function editClient(pk, section = null) {
   // телефоне подпись переносится внутри кнопки, кнопки остаются в одной строке
   `<button class="btn danger left" id="c-delete">${esc(t("cl.delete"))}</button><button class="btn" data-close>${esc(t("btn.close"))}</button><button class="btn primary" id="c-save">${esc(t("btn.save"))}</button>`);
 
+  if (first) updateConnectionStatus();
   const hostSel = $("#c-host");
   if (hostSel) hostSel.onchange = async () => {
     hostSel.disabled = true;
@@ -468,27 +506,33 @@ function editClient(pk, section = null) {
     box.innerHTML = `<p class="muted">${esc(t("probe.checking"))}</p>`;
     try {
       const cfg = await api("GET", `users/${encodeURIComponent(pk)}/config`);
+      if (!box.isConnected) return;
       box.innerHTML = `
         ${cfg.warn_host ? `<div class="notice warn">${esc(t("cl.warn_host"))}</div>` : ""}
-        <div class="connect">
+        <div class="connect${first ? " first-connect" : ""}">
           <div class="qr-box">${qrImage(cfg.conf)}</div>
           <div class="connect-actions">
-            <p class="small muted" style="margin-top:0">${esc(t("cl.qr_hint"))}</p>
-            <button class="btn" id="c-dl">${esc(t("cl.download"))}</button>
+            ${first ? `<div class="first-method first-scan"><strong>${esc(t("setup.other"))}</strong><p>${esc(t("setup.other_hint"))}</p></div>
+              <div class="first-method first-local"><strong>${esc(t("setup.same"))}</strong><p>${esc(t("setup.same_hint"))}</p></div>`
+              : `<p class="small muted" style="margin-top:0">${esc(t("cl.qr_hint"))}</p>`}
+            <button class="btn${first ? " primary" : ""}" id="c-dl">${esc(t("cl.download"))}</button>
             <button class="btn" id="c-link">${esc(t("cl.copy_link"))}</button>
             <button class="btn ghost" id="c-copy">${esc(t("cl.copy_conf"))}</button>
             <details class="small"><summary>${esc(t("cl.show_conf"))}</summary><pre class="code" dir="ltr">${esc(cfg.conf)}</pre></details>
           </div>
-        </div>`;
-      $("#c-dl").onclick = () => download(cfg.filename, cfg.conf);
-      $("#c-link").onclick = () => copyText(cfg.link);
-      $("#c-copy").onclick = () => copyText(cfg.conf);
+        </div>
+        ${first ? `<p class="small muted">${esc(t("setup.private"))}</p><p id="first-trouble" class="small muted">${esc(t("setup.trouble"))}</p>` : ""}`;
+      if (first) updateConnectionStatus();
+      $("#c-dl", box).onclick = () => download(cfg.filename, cfg.conf);
+      $("#c-link", box).onclick = () => copyText(cfg.link);
+      $("#c-copy", box).onclick = () => copyText(cfg.conf);
     } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   };
   const showView = () => {
     $$("#c-view button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === view));
     $$(".c-pane").forEach((el) => el.hidden = el.id !== "c-pane-" + view);
     $("#c-save").hidden = view === "connect";
+    $("#c-delete").hidden = first && view === "connect";
     if (view === "connect" && !$("#c-pane-connect").dataset.loaded) {
       $("#c-pane-connect").dataset.loaded = 1;
       if (c.has_config) loadCps();

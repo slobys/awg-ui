@@ -351,7 +351,7 @@ class NotifyTest(unittest.TestCase):
     def test_render_and_view(self):
         from app import notify
         self.assertEqual(notify.render("ru", "exit_up", "1.2.3.4", name="de"),
-                         "AWG Router · 1.2.3.4\n✅ Выход «de» снова работает.")
+                         "AWG · 1.2.3.4\n✅ Выход «de» снова работает.")
         c = notify.cfg_of({"settings": {"telegram": {"enabled": True, "token": "123456:" + "A" * 35,
                                                      "events": {"login": False}}}})
         self.assertTrue(c["events"]["exit"])

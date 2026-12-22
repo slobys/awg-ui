@@ -53,7 +53,7 @@ COMMANDS = ("status", "clients", "add", "exits", "route", "backup", "panel", "he
 
 TEXTS = {
     "ru": {
-        "help": "🤖 <b>Пульт AWG Router</b>\n"
+        "help": "🤖 <b>Пульт AWG</b>\n"
                 "/status — сервер, клиенты и выходы\n"
                 "/clients — клиенты: включить, выключить, QR, продлить, удалить\n"
                 "/add — новый клиент\n"
@@ -132,7 +132,7 @@ TEXTS = {
         "ps_upd": "доступна {version}",
         "b_menu": "‹ Меню", "bk_done": "💾 Копия отправлена (файл выше).", "cfg_done": "📱 Конфиг отправлен (QR и файл выше).",
         "cmd_panel": "Ссылка на панель", "b_panel": "🖥 Панель", "b_open": "🖥 Открыть панель",
-        "pn_text": "🖥 <b>Панель AWG Router</b>\n{url}",
+        "pn_text": "🖥 <b>Панель AWG</b>\n{url}",
         "pn_ssh": "🖥 Панель открывается только через SSH-туннель. Запустите на своём компьютере\n"
                   "<code>ssh -N -L {port}:127.0.0.1:{port}{sport} {user}@{host}</code>\nи откройте {url}",
         "b_delete": "🗑 Удалить", "b_delete_go": "🗑 Да, удалить",
@@ -178,7 +178,7 @@ TEXTS = {
         "rm_quota_reset": "✅ Ваш доступ снова включён: начался новый месяц.",
     },
     "en": {
-        "help": "🤖 <b>AWG Router remote</b>\n"
+        "help": "🤖 <b>AWG remote</b>\n"
                 "/status — server, clients and exits\n"
                 "/clients — clients: turn on or off, QR, extend, delete\n"
                 "/add — new client\n"
@@ -256,7 +256,7 @@ TEXTS = {
         "ps_bad": "AmneziaWG server unavailable", "ps_upd": "{version} available",
         "b_menu": "‹ Menu", "bk_done": "💾 Backup sent (the file is above).", "cfg_done": "📱 Config sent (QR and file above).",
         "cmd_panel": "Link to the panel", "b_panel": "🖥 Panel", "b_open": "🖥 Open the panel",
-        "pn_text": "🖥 <b>AWG Router panel</b>\n{url}",
+        "pn_text": "🖥 <b>AWG panel</b>\n{url}",
         "pn_ssh": "🖥 The panel opens only through an SSH tunnel. Run on your computer\n"
                   "<code>ssh -N -L {port}:127.0.0.1:{port}{sport} {user}@{host}</code>\nand open {url}",
         "b_delete": "🗑 Delete", "b_delete_go": "🗑 Yes, delete",
@@ -302,7 +302,7 @@ TEXTS = {
         "rm_quota_reset": "✅ Your access is on again: a new month has started.",
     },
     "zh": {
-        "help": "🤖 <b>AWG Router 遥控</b>\n"
+        "help": "🤖 <b>AWG 遥控</b>\n"
                 "/status — 服务器、客户端和出口\n"
                 "/clients — 客户端：启用、停用、二维码、延期、删除\n"
                 "/add — 新建客户端\n"
@@ -376,7 +376,7 @@ TEXTS = {
         "ps_upd": "可更新至 {version}",
         "b_menu": "‹ 菜单", "bk_done": "💾 备份已发送（文件在上方）。", "cfg_done": "📱 配置已发送（二维码和文件在上方）。",
         "cmd_panel": "面板链接", "b_panel": "🖥 面板", "b_open": "🖥 打开面板",
-        "pn_text": "🖥 <b>AWG Router 面板</b>\n{url}",
+        "pn_text": "🖥 <b>AWG 面板</b>\n{url}",
         "pn_ssh": "🖥 面板只能通过 SSH 隧道打开。请在您的电脑上运行\n"
                   "<code>ssh -N -L {port}:127.0.0.1:{port}{sport} {user}@{host}</code>\n然后打开 {url}",
         "b_delete": "🗑 删除", "b_delete_go": "🗑 是的，删除",
@@ -421,7 +421,7 @@ TEXTS = {
         "rm_quota_reset": "✅ 你的访问已重新启用：新的一个月开始了。",
     },
     "fa": {
-        "help": "🤖 <b>کنترل از راه دور AWG Router</b>\n"
+        "help": "🤖 <b>کنترل از راه دور AWG</b>\n"
                 "/status — سرور، کلاینت‌ها و خروجی‌ها\n"
                 "/clients — کلاینت‌ها: فعال و غیرفعال کردن، QR، تمدید، حذف\n"
                 "/add — کلاینت تازه\n"
@@ -499,7 +499,7 @@ TEXTS = {
         "ps_bad": "سرور AmneziaWG در دسترس نیست", "ps_upd": "نسخهٔ {version} موجود است",
         "b_menu": "منو ›", "bk_done": "💾 پشتیبان فرستاده شد (فایل بالاتر است).", "cfg_done": "📱 پیکربندی فرستاده شد (QR و فایل بالاتر است).",
         "cmd_panel": "پیوند پنل", "b_panel": "🖥 پنل", "b_open": "🖥 باز کردن پنل",
-        "pn_text": "🖥 <b>پنل AWG Router</b>\n{url}",
+        "pn_text": "🖥 <b>پنل AWG</b>\n{url}",
         "pn_ssh": "🖥 پنل فقط از طریق تونل SSH باز می‌شود. روی رایانهٔ خود اجرا کنید\n"
                   "<code>ssh -N -L {port}:127.0.0.1:{port}{sport} {user}@{host}</code>\nو {url} را باز کنید",
         "b_delete": "🗑 حذف", "b_delete_go": "🗑 بله، حذف کن",
@@ -1683,7 +1683,7 @@ class Bot:
                 self._send_logo(c_, t_, m_)          # фото с логотипом новым сообщением
             except OSError as e:
                 log.warning("telegram logo: %s", e)
-                self._send(c_, "<b>AWG Router</b>\n" + t_, m_, panel=True)
+                self._send(c_, "<b>AWG</b>\n" + t_, m_, panel=True)
         show(c, text, self._menu_kb(c))
 
     def show_panel(self, c: dict, msg: dict | None) -> None:

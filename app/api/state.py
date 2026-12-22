@@ -110,6 +110,7 @@ def _state_view() -> dict:
         out = engine.default_out(st, c["public_key"], pol)
         rows.append({
             **c,
+            "awaiting_first": c["public_key"] in (st.get("await_first") or {}),
             "traffic": engine.traffic.view(c["public_key"], history=False),
             "limits": limits.view(st.get("limits", {}).get(c["public_key"])),
             "share_url": f"{origin}/s/{share_of[c['public_key']]}" if c["public_key"] in share_of else None,

@@ -3,6 +3,11 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
+## 1.26.2 — unreleased
+
+- Renamed the panel to AWG. New browsers start in Simplified Chinese and keep manual language choices.
+- Added a guided first connection from Overview, including device setup, configuration import and handshake feedback.
+
 ## 1.26.1 — 2026-12-22
 
 First test release of the [AWG UI fork](https://github.com/slobys/awg-ui), based on AWG Router 1.26.0.

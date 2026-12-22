@@ -59,8 +59,8 @@ def match(secret: str, code: str, now: float | None = None, after: int = -1) -> 
 
 def uri(secret: str, label: str) -> str:
     """Ссылка otpauth:// для QR-кода."""
-    name = quote(f"AWG Router:{label}" if label else "AWG Router")
-    return f"otpauth://totp/{name}?secret={secret}&issuer=AWG%20Router&digits={DIGITS}&period={STEP}"
+    name = quote(f"AWG:{label}" if label else "AWG")
+    return f"otpauth://totp/{name}?secret={secret}&issuer=AWG&digits={DIGITS}&period={STEP}"
 
 
 # ------------------------------------------------------------------ хранение
