@@ -28,7 +28,7 @@ RUN git init -q . && git remote add origin https://github.com/amnezia-vpn/amnezi
  && test "$(git rev-parse HEAD)" = "${AWG_GO_SHA}"
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/amneziawg-go .
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS awg-tools
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS awg-tools
 ARG AWG_TOOLS_SHA
 RUN apk add --no-cache git build-base linux-headers
 # статическая сборка: этот же awg копируется на хост в режиме «AWG на хосте»
@@ -45,7 +45,7 @@ RUN git init -q . && git remote add origin https://github.com/amnezia-vpn/amnezi
 # Стек сигналов детектора переполнения — 64 КБ вместо SIGSTKSZ (8 КБ): musl с 1.2.6 (alpine 3.24) сверяет размер
 # с sysconf(_SC_MINSIGSTKSZ), а на процессорах Intel с AMX (Xeon 4-го поколения и новее) это ~13 КБ — sigaltstack
 # отказывал, и hev молча завершался с кодом 254: выходы SOCKS5 не запускались вовсе
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS hev
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS hev
 ARG HEV_SHA
 ARG HEV_SIGSTACK=third-part/hev-task-system/src/lib/misc/hev-task-stack-detector.c
 RUN apk add --no-cache git make gcc musl-dev linux-headers
