@@ -16,10 +16,9 @@ function viewExits() {
     const ver = u.kind === "socks5" ? "SOCKS5" : u.version ? `AWG ${u.version}` : u.config_error ? "" : "WireGuard";
     return `
     <div class="panel exit ${u.enabled ? "" : "disabled-exit"}" style="--c:${lineVar(u)}">
-      <div class="exit-bar"></div>
       <div class="exit-main">
         <div class="exit-head">
-          <h3><bdi>${esc(u.name)}</bdi>${ver ? ` <span class="tag">${esc(ver)}</span>` : ""}</h3>
+          <h3><span class="track-icon">${symbol("exits", 19)}</span><bdi>${esc(u.name)}</bdi>${ver ? ` <span class="tag">${esc(ver)}</span>` : ""}</h3>
           <label class="switch" title="${esc(t(u.enabled ? "ex.turn_off" : "ex.turn_on"))}"><input type="checkbox" data-toggle="${u.id}" ${u.enabled ? "checked" : ""} aria-label="${esc(t("ex.enabled"))}"><span></span></label>
         </div>
         <div>${st}</div>
@@ -51,9 +50,8 @@ function viewExits() {
   }).join("");
   const direct = acctOn() ? `
     <div class="panel exit" style="--c:var(--direct)">
-      <div class="exit-bar"></div>
       <div class="exit-main">
-        <div class="exit-head"><h3>${esc(t("out.direct"))}</h3></div>
+        <div class="exit-head"><h3><span class="track-icon">${symbol("direct", 19)}</span>${esc(t("out.direct"))}</h3></div>
         <div class="small muted">${esc(t("ex.direct_sub"))}</div>
         <div class="kv">
           <div><span>${esc(t("ex.month"))}</span><b>${arrows(S.direct_traffic)}</b></div>
@@ -66,8 +64,8 @@ function viewExits() {
   return `
   <section class="section">
     <div class="section-head">
-      <div><h2>${esc(t("ex.title"))}</h2><p class="muted small">${esc(t("ex.subtitle"))}</p></div>
-      <button class="btn primary" id="add-up">${esc(t("ov.add_exit"))}</button>
+      <p class="muted small">${esc(t("ex.subtitle"))}</p>
+      <button class="btn primary" id="add-up">${symbol("add", 17)}${esc(t("ov.add_exit"))}</button>
     </div>
     ${off}${shapingNotice()}
     ${cards || `<div class="panel empty"><p>${esc(t("ex.empty"))}</p><p class="small">${esc(t("ex.empty_hint"))}</p></div>`}

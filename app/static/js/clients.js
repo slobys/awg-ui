@@ -41,12 +41,12 @@ function viewClients() {
   clientParts = null;
   const head = `
     <div class="section-head">
-      <div><h2>${esc(t("cl.title"))}</h2><p class="muted small">${esc(t("cl.subtitle"))}</p></div>
+      <p class="muted small">${esc(t("cl.subtitle"))}</p>
       <div class="add-row">
-        ${S.clients.length ? `<input type="search" id="client-search" placeholder="${esc(t("cl.search"))}" style="max-width:240px">
-          <select id="client-sort" aria-label="${esc(t("cl.sort"))}" style="width:auto">${CLIENT_SORTS.map((k) =>
+        ${S.clients.length ? `<input type="search" id="client-search" aria-label="${esc(t("cl.search"))}" placeholder="${esc(t("cl.search"))}">
+          <select id="client-sort" aria-label="${esc(t("cl.sort"))}">${CLIENT_SORTS.map((k) =>
             `<option value="${k}" ${k === clientSort ? "selected" : ""}>${esc(t("cl.sort_" + k))}</option>`).join("")}</select>` : ""}
-        <button class="btn primary" id="add-client" ${serverMissing() || !S.target ? "disabled" : ""}>${esc(t("cl.add"))}</button>
+        <button class="btn primary" id="add-client" ${serverMissing() || !S.target ? "disabled" : ""}>${symbol("add", 17)}${esc(t("cl.add"))}</button>
       </div>
     </div>`;
   if (serverMissing()) return `<section class="section">${head}<div class="panel empty"><p>${esc(t("srv.missing"))}</p><button class="btn primary" data-goto="server">${esc(t("srv.create_title"))}</button></div></section>`;
@@ -66,18 +66,18 @@ function viewClients() {
       : `<span class="state"><span class="dot ${online ? "ok" : ""}"></span>${esc(online ? t("cl.online") : fmtAge(age))}</span>`
         + (online ? `<span class="cl-speed small muted" data-speed="${esc(c.public_key)}"></span>` : "");
     return [c.public_key, `<tr class="click ${c.enabled ? "" : "row-off"}" ${endingSoon(c) ? 'data-soon="1"' : ""} data-pk="${esc(c.public_key)}" data-q="${esc((c.name + " " + c.ip + " " + p.note).toLowerCase())}">
-      <td><span class="client-name"><bdi>${esc(c.name || t("cl.unnamed"))}</bdi></span>${tags}</td>
+      <td><button class="client-name" type="button"><bdi>${esc(c.name || t("cl.unnamed"))}</bdi></button>${tags}</td>
       <td data-m="sub" class="nowrap"><bdi>${esc(c.ip || "—")}</bdi></td>
       <td data-m="sub">${activity}</td>
       <td data-m="month" class="nowrap muted"><span class="m-label">${esc(t("ex.month"))}: </span>${trafficCell(c)}</td>
       <td data-m="right">${effChip(c.effective, wanted)}${p.outbound !== "inherit" ? `<div class="small muted" style="margin-top:3px">${esc(t("cl.manual"))}</div>`
-        : c.balanced ? `<div class="small muted" style="margin-top:3px">⚖️ ${esc(t("cl.balanced"))}</div>` : ""}</td>
+        : c.balanced ? `<div class="small muted" style="margin-top:3px">${symbol("balance", 15)} ${esc(t("cl.balanced"))}</div>` : ""}</td>
     </tr>`];
   });
   const rows = rowList.map((r) => r[1]).join("");
   const nSoon = S.clients.filter(endingSoon).length;
   if (!nSoon) clientSoon = false;
-  const soon = nSoon ? `<div class="soon-bar"><button type="button" class="btn sm" id="client-soon" aria-pressed="${clientSoon}">⏳ ${esc(t("cl.soon", { n: nSoon }))}</button></div>` : "";
+  const soon = nSoon ? `<div class="soon-bar"><button type="button" class="btn sm" id="client-soon" aria-pressed="${clientSoon}">${symbol("clock", 15)}${esc(t("cl.soon", { n: nSoon }))}</button></div>` : "";
   const shell = `
   <section class="section">${head}${soon}
     <div class="panel"><table class="table responsive">

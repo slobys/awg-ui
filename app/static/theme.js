@@ -15,7 +15,7 @@ function applyTheme() {
   if (document.documentElement.dataset.theme === v) return;
   document.documentElement.dataset.theme = v;
   // цвет строки браузера на телефоне — по выбранной теме, а не по системной
-  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = v === "dark" ? "#12171d" : "#eef1f4";
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = v === "dark" ? "#101012" : "#f5f5f7";
   window.dispatchEvent(new Event("awgr-theme"));
 }
 function toggleTheme() {

@@ -406,6 +406,28 @@ document.addEventListener("click", (e) => {
   if (!open) fitRules(li.parentElement);
 });
 
+/* ================================================================ значки */
+// Линейные значки панели. Подпись остаётся обычным текстом и меняется вместе с языком.
+const SYMBOLS = {
+  overview: "M3 5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M14 5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z M3 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M14 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z",
+  clients: "M13 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z M2.5 20v-1c0-3 3-5 7-5s7 2 7 5v1z M16 4.7a3.5 3.5 0 0 1 0 6.6 M18 14.7Q22 16 22 20h-2.5",
+  exits: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20 M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20z",
+  routing: "M8 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M21 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M8 5.5h9.5a3.25 3.25 0 0 1 0 6.5h-11a3.25 3.25 0 0 0 0 6.5H16",
+  server: "M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 12h18 M7 8h1m-1 8h1",
+  system: "M10 2h4l.6 2.6 2.4 1.3 2.5-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.5-.8-2.4 1.3L14 22h-4l-.6-2.6L7 18.1l-2.5.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.5.8 2.4-1.3z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z",
+  traffic: "M7 3v17m-5-5 5 5 5-5 M17 21V4m-5 5 5-5 5 5",
+  cpu: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+  ram: "M2 6h20v10H2z M5 16v3m4.5-3v3m5-3v3m4.5-3v3 M6 10v2m4-2v2m4-2v2m4-2v2",
+  direct: "M5 19 19 5 M6 5h13v13",
+  block: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M5 5l14 14",
+  add: "M5 12h14M12 5v14",
+  balance: "M12 21v-4a6 6 0 0 0-6-6H4 M4 11l4-4m-4 4 4 4 M12 17V9a4 4 0 0 1 4-4h4m-4-3 4 3-4 4",
+  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2",
+};
+function symbol(name, size = 20) {
+  return `<svg class="symbol" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${SYMBOLS[name]}"/></svg>`;
+}
+
 /* ================================================================ язык */
 function langSelect(id) {
   return `<select id="${id}" class="lang-select" aria-label="${esc(t("lang"))}">${Object.entries(LANGS)
@@ -423,17 +445,18 @@ const THEME_SUN = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const THEME_MOON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
   <path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z"/></svg>`;
 function drawThemeBtn() {
-  const b = $("#theme-btn");
-  if (!b) return;
   const dark = themeDark();
-  b.innerHTML = dark ? THEME_SUN : THEME_MOON;
-  b.title = t(dark ? "theme.light" : "theme.dark");
-  b.setAttribute("aria-label", b.title);
-  b.setAttribute("aria-pressed", String(dark));
-  b.onclick = toggleTheme;
+  for (const b of $$(".theme-btn")) {
+    b.innerHTML = dark ? THEME_SUN : THEME_MOON;
+    b.title = t(dark ? "theme.light" : "theme.dark");
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", String(dark));
+    b.onclick = toggleTheme;
+  }
 }
 window.addEventListener("awgr-theme", drawThemeBtn);
 function applyStaticTexts() {
+  tabShown = null;  // длина подписей после смены языка другая
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $("#support").setAttribute("aria-label", t("top.support"));   // на телефоне видно только ♥ (ВЛ6)
   drawThemeBtn();
@@ -614,15 +637,45 @@ async function boot(retry = false) {
     if (done) { sessionStorage.removeItem("awgr.updated"); toast(t("sy.update_done", { version: done })); }
   } catch { /* нет хранилища */ }
   $("#app").hidden = false;
+  tabsShow();
   pollOn = true;
   schedulePoll();
 }
 
-// высота строки вкладок (она прилипает к верху и на телефоне бывает выше): под ней прилипает строка сохранения
-if (typeof ResizeObserver === "function") {
-  new ResizeObserver(() => document.documentElement.style.setProperty("--tabs-h", $("#tabs").offsetHeight + "px"))
-    .observe($("#tabs"));
+// На узком экране под вкладками прилипает строка сохранения. Боковая панель её не сдвигает.
+const sideLayout = matchMedia("(min-width: 70em)");
+function sizeTabs() {
+  const row = $("#tabs");
+  row.setAttribute("aria-orientation", sideLayout.matches ? "vertical" : "horizontal");
+  document.documentElement.style.setProperty("--tabs-h", (sideLayout.matches ? 0 : row.offsetHeight) + "px");
+  tabShown = null;
+  tabsShow();
 }
+sideLayout.addEventListener("change", sizeTabs);
+if (typeof ResizeObserver === "function") {
+  new ResizeObserver(sizeTabs).observe($("#tabs"));
+}
+
+const tabButtons = $$("#tabs button");
+$("#main").setAttribute("role", "tabpanel");
+$("#main").setAttribute("aria-labelledby", "page-title");
+for (const b of tabButtons) {
+  b.insertAdjacentHTML("afterbegin", symbol(b.dataset.tab));
+  b.setAttribute("aria-controls", "main");
+}
+$("#tabs").addEventListener("keydown", (e) => {
+  const i = tabButtons.indexOf(e.target);
+  if (i < 0 || e.ctrlKey || e.altKey || e.metaKey) return;
+  const rtl = document.documentElement.dir === "rtl";
+  const keys = sideLayout.matches ? ["ArrowUp", "ArrowDown"] : rtl ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+  let next;
+  if (keys.includes(e.key)) next = (i + (e.key === keys[0] ? -1 : 1) + tabButtons.length) % tabButtons.length;
+  else if (e.key === "Home") next = 0;
+  else if (e.key === "End") next = tabButtons.length - 1;
+  else return;
+  e.preventDefault();
+  tabButtons[next].focus();
+});
 
 $("#tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
@@ -644,21 +697,27 @@ function renderBrandTraffic() {
   if (!x) return;
   const sum = (x.total_rx || 0) + (x.total_tx || 0);
   el.title = t("status.traffic_hint") + ": " + arrowsText(x, "total");
-  el.innerHTML = `${esc(t("status.traffic"))}: <b>${esc(fmtBytes(sum))}</b>`;
+  el.innerHTML = `${esc(t("status.traffic"))} <b>${esc(fmtBytes(sum))}</b>`;
 }
 
 // процессор и память сервера — в строке состояния; 90 % и выше выделяются цветом
+function cpuHint(m) {
+  const load = (m.load || []).map((x) => numFmt({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x)).join(" · ");
+  return t("status.cpu_hint", { cores: m.cores ? fmtNum(m.cores) : "?", load: load || "—" });
+}
+function ramHint(m) {
+  return t("status.ram_hint", { used: fmtBytes(m.mem[0]), total: fmtBytes(m.mem[1]) });
+}
 function sysmonHtml() {
   const m = S.system;
   if (!m || (m.cpu == null && !m.mem)) return "";
   const pct = (v) => `<b class="${v >= 90 ? "hot" : ""}"><bdi>${esc(fmtNum(Math.round(v)))}%</bdi></b>`;
   const out = [];
   if (m.cpu != null) {
-    const load = (m.load || []).map((x) => numFmt({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x)).join(" · ");
-    out.push(`<span title="${esc(t("status.cpu_hint", { cores: m.cores ? fmtNum(m.cores) : "?", load: load || "—" }))}">${esc(t("status.cpu"))} ${pct(m.cpu)}</span>`);
+    out.push(`<span title="${esc(cpuHint(m))}">${esc(t("status.cpu"))} ${pct(m.cpu)}</span>`);
   }
   if (m.mem && m.mem[1]) {
-    out.push(`<span title="${esc(t("status.ram_hint", { used: fmtBytes(m.mem[0]), total: fmtBytes(m.mem[1]) }))}">${esc(t("status.ram"))} ${pct(100 * m.mem[0] / m.mem[1])}</span>`);
+    out.push(`<span title="${esc(ramHint(m))}">${esc(t("status.ram"))} ${pct(100 * m.mem[0] / m.mem[1])}</span>`);
   }
   return `<span class="sysmon">${out.join("")}</span>`;
 }
@@ -668,19 +727,32 @@ function renderTitle() {
   const name = (S.settings && S.settings.panel_name) || (S.panel && S.panel.ip) || "";
   const title = name ? `${name} · AWG Router` : "AWG Router";
   if (document.title !== title) document.title = title;
+  $("#server-name").textContent = name;
+  $("#server-version").textContent = S.version?.current ? "v" + S.version.current : "";
+}
+function onlineCount() {
+  return S.clients.filter((c) => c.enabled && c.live?.handshake && S.now - c.live.handshake < 180).length;
 }
 function renderStatus() {
   renderTitle();
   const tg = S.target;
-  const online = S.clients.filter((c) => c.live && c.live.handshake && S.now - c.live.handshake < 180).length;
+  const online = onlineCount();
   renderBrandTraffic();
   // состояние: причина ошибки — во всплывающей подсказке, подробности — в полосах под шапкой (по нажатию)
   const [kind, label, hint] = headerState();
   const problem = kind === "bad";
   $("#status").innerHTML = `<span class="state${problem ? " state-bad" : ""}" id="state" title="${esc(hint || "")}"><span class="dot ${kind === "busy" ? "warn" : kind}"></span><b>${esc(label)}</b></span>`
     + sysmonHtml()   // порядок: статус → ресурсы сервера → клиенты
-    + (tg ? `<span>${esc(t("n.clients", { n: S.clients.length }) + sep("phrase") + t("status.online", { n: online }))}</span>` : "");
-  if (problem) $("#state").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    + (tg ? `<span class="client-count">${esc(t("n.clients", { n: S.clients.length }) + sep("phrase") + t("status.online", { n: online }))}</span>` : "");
+  if (problem) {
+    const state = $("#state");
+    state.tabIndex = 0;
+    state.setAttribute("role", "button");
+    state.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    state.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); state.click(); }
+    };
+  }
   // новая версия: метка в строке состояния (видна и на телефоне) и точка на вкладке «Система»
   const v = S.version || {};
   const chip = !updatingTo && v.available ? t("status.update", { version: v.latest }) : "";   // во время обновления говорит сам статус
@@ -688,7 +760,8 @@ function renderStatus() {
   const uc = $("#upd-chip");
   if (uc) uc.onclick = () => goTab("system");
   $("#tabs [data-tab=system]").classList.toggle("has-news", !!v.available && !updatingTo);
-  $$("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  const metrics = $("#metrics");
+  if (metrics) metrics.innerHTML = overviewMetrics(online);
 }
 
 /** Шапка: [вид, надпись, подсказка]; вид ok — зелёный, busy — жёлтый (переходное), bad — красный.
@@ -728,6 +801,8 @@ function render(force = false) {
   const views = new Map([["overview", viewOverview], ["clients", viewClients], ["exits", viewExits],
                          ["routing", viewRouting], ["server", viewServer], ["system", viewSystem]]);
   if (!views.has(tab)) tab = "overview";
+  $("#app").dataset.page = tab;
+  $("#page-title").textContent = t(tab === "exits" ? "ex.title" : "tab." + tab);
   const sEl = $("#client-search");
   const keepSearch = sEl ? sEl.value : null;
   // поиск печатают, пока идёт опрос: перерисовка не должна уводить курсор из поля
@@ -747,7 +822,10 @@ function render(force = false) {
     s2.value = keepSearch; filterClients();
     if (keepCaret) { s2.focus(); try { s2.setSelectionRange(...keepCaret); } catch { /* поле без выделения */ } }
   }
-  $$("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  for (const b of tabButtons) {
+    b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+    b.tabIndex = b.dataset.tab === tab ? 0 : -1;
+  }
   tabsShow();
 }
 /** Строка вкладок на телефоне (Л7.22): открытая вкладка видна — строка сдвигается к ней только при смене вкладки (не
@@ -755,7 +833,12 @@ function render(force = false) {
 let tabShown = null;
 function tabsShow() {
   const row = $("#tabs");
-  if (!row) return;
+  if (!row || !row.clientWidth) return;
+  if (sideLayout.matches) {
+    tabShown = null;
+    row.classList.remove("fade-start", "fade-end");
+    return;
+  }
   if (tabShown !== tab) {
     tabShown = tab;
     const b = $('button[aria-selected="true"]', row);
@@ -840,7 +923,7 @@ function openModal(title, body, foot, tag) {
   const m = $("#modal");
   // tag — короткая метка рядом с заголовком (интерфейс выхода awgrN)
   const tg = tag ? ` <span class="tag mono" dir="ltr">${esc(tag)}</span>` : "";
-  $("#modal-body").innerHTML = `<div class="modal-head"><h2><bdi>${esc(title)}</bdi>${tg}</h2><button class="icon-btn" data-close aria-label="${esc(t("btn.close"))}">✕</button></div>
+  $("#modal-body").innerHTML = `<div class="modal-head"><h2 id="modal-title"><bdi>${esc(title)}</bdi>${tg}</h2><button class="icon-btn" data-close aria-label="${esc(t("btn.close"))}">✕</button></div>
     <div class="modal-body">${body}</div><div class="modal-foot">${foot}</div>`;
   $$("[data-close]", m).forEach((b) => b.onclick = closeModal);
   m.showModal();
@@ -849,7 +932,7 @@ function closeModal() { $("#modal").close(); }
 /* Окно над окном (1.23.0): окно правила — и на «Маршрутизации», и в окне клиента; у него свой dialog */
 function openModal2(title, body, foot) {
   const m = $("#modal2");
-  $("#modal2-body").innerHTML = `<div class="modal-head"><h2><bdi>${esc(title)}</bdi></h2><button class="icon-btn" data-close aria-label="${esc(t("btn.close"))}">✕</button></div>
+  $("#modal2-body").innerHTML = `<div class="modal-head"><h2 id="modal2-title"><bdi>${esc(title)}</bdi></h2><button class="icon-btn" data-close aria-label="${esc(t("btn.close"))}">✕</button></div>
     <div class="modal-body">${body}</div><div class="modal-foot">${foot}</div>`;
   $$("[data-close]", m).forEach((b) => b.onclick = closeModal2);
   m.showModal();
@@ -860,6 +943,7 @@ const anyModal = () => $("#modal").open || $("#modal2").open;
 // по нему, и введённое пропадало
 let downOnBackdrop = false;
 for (const id of ["modal", "modal2"]) {
+  $("#" + id).setAttribute("aria-labelledby", id + "-title");
   $("#" + id).addEventListener("pointerdown", (e) => { downOnBackdrop = e.target.id === id; });
   $("#" + id).addEventListener("click", (e) => { if (e.target.id === id && downOnBackdrop) $("#" + id).close(); });
 }

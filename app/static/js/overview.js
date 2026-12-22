@@ -2,6 +2,31 @@
 "use strict";
 
 /* ================================================================ обзор */
+// Показания приходят вместе с состоянием панели. Кольца — только для долей с известным максимумом.
+function overviewMetrics(online) {
+  const m = S.system || {}, traffic = S.server_traffic;
+  const stat = (icon, label, value, hint, pct) => {
+    const ring = pct == null ? "" : `<svg class="gauge" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.max(0, Math.min(100, pct))} 100"/></svg>`;
+    return `<div class="metric ${icon}${pct >= 90 ? " hot" : ""}" title="${esc(hint)}">
+      <div class="metric-icon">${ring}${symbol(icon, 22)}</div>
+      <div><span>${esc(t(label))}</span><strong>${value}</strong></div></div>`;
+  };
+  const percent = (v) => `<bdi>${esc(fmtNum(Math.round(v)))}<small>%</small></bdi>`;
+  const items = [];
+  if (S.target) items.push(stat("clients", "ov.online",
+    `${esc(fmtNum(online))}<small> / ${esc(fmtNum(S.clients.length))}</small>`,
+    t("n.clients", { n: S.clients.length }) + sep("phrase") + t("status.online", { n: online })));
+  if (traffic) items.push(stat("traffic", "cl.col_month",
+    esc(fmtBytes((traffic.month_rx || 0) + (traffic.month_tx || 0))), arrowsText(traffic)));
+  if (m.cpu != null) items.push(stat("cpu", "status.cpu", percent(m.cpu), cpuHint(m), m.cpu));
+  if (m.mem?.[1]) {
+    const used = 100 * m.mem[0] / m.mem[1];
+    items.push(stat("ram", "status.ram", percent(used), ramHint(m), used));
+  }
+  return items.join("");
+}
+
 function viewOverview() {
   const counts = {}, assigned = {};
   for (const c of S.clients) {
@@ -9,8 +34,9 @@ function viewOverview() {
     counts[e] = (counts[e] || 0) + 1;
     assigned[c.default] = (assigned[c.default] || 0) + 1;
   }
-  const track = (cls, color, title, meta, side) => `
+  const track = (cls, color, title, meta, side, icon = "exits") => `
     <div class="track ${cls}" style="--c:${color}">
+      <span class="track-icon">${symbol(icon, 19)}</span>
       <div class="track-body"><div class="track-title">${title}</div><div class="track-meta">${meta}</div></div>
       <div class="track-side">${side}</div>
     </div>`;
@@ -36,15 +62,15 @@ function viewOverview() {
       acctOn() ? `<span>${esc(t("ex.month"))} ${arrows(u.traffic)}</span>`
         : h.rx != null && u.enabled ? `<span>↓ ${esc(fmtBytes(h.rx))} ↑ ${esc(fmtBytes(h.tx))}</span>` : "",
       acctOn() && !dead && (u.rate_down || u.rate_up || Math.max(...(u.speed || [0])) >= 12500) ? `<span>${speedHtml(u)}</span>` : "",
-      balOn() && u.balance ? `<span>⚖️ ${esc(t("ex.bal_clients", { n: u.bal_clients }))}</span>` : "",
+      balOn() && u.balance ? `<span>${symbol("balance", 15)} ${esc(t("ex.bal_clients", { n: u.bal_clients }))}</span>` : "",
       dead ? `<span>${esc(na ? t("ov.assigned_now", { n: na }) : t("ov.traffic_goes"))} ${effChip(u.effective)}</span>` : "",
     ].join("");
     lines += track(dead ? "dead" : "", lineVar(u), `<h3><bdi>${esc(u.name)}</bdi></h3>${stateBadge(u)}`, meta,
       countHtml(u.num) + (u.enabled ? probeSide("up:" + u.id) : ""));
   }
   lines += track("direct", "var(--direct)", `<h3>${esc(t("out.direct"))}</h3><span class="muted small">${esc(t("ov.direct_sub"))}</span>`,
-    acctOn() ? `<span>${esc(t("ex.month"))} ${arrows(S.direct_traffic)}</span>` : "", countHtml("direct") + probeSide("direct"));
-  if (counts.block) lines += track("dead", "var(--block)", `<h3>${esc(t("ov.blocked"))}</h3>`, "", countHtml("block"));
+    acctOn() ? `<span>${esc(t("ex.month"))} ${arrows(S.direct_traffic)}</span>` : "", countHtml("direct") + probeSide("direct"), "direct");
+  if (counts.block) lines += track("dead", "var(--block)", `<h3>${esc(t("ov.blocked"))}</h3>`, "", countHtml("block"), "block");
 
   const evs = [];
   for (const e of S.events) {
@@ -57,21 +83,22 @@ function viewOverview() {
     : `<p class="muted small">${esc(t("ov.log_empty"))}</p>`;
 
   return `
+  <div class="metrics panel" id="metrics">${overviewMetrics(onlineCount())}</div>
   <div class="ov-grid">
     <div class="section-head ov-head ov-h1"><div><h2>${esc(t("ov.title"))}</h2><p class="muted small">${esc(t("ov.subtitle"))}</p></div>
-      <button class="btn" data-goto="exits" data-add>${esc(t("ov.add_exit"))}</button></div>
+      <button class="btn primary" data-goto="exits" data-add>${symbol("add", 17)}${esc(t("ov.add_exit"))}</button></div>
     <div class="section-head ov-head ov-h2"><div><h2>${esc(t("ov.policy"))}</h2><p class="muted small">${esc(t("ov.policy_sub"))}</p></div>
       <button class="btn" data-goto="routing">${esc(t("btn.edit"))}</button></div>
-    <div class="map-lines ov-c1">${lines}</div>
+    <div class="map-lines panel ov-c1">${lines}</div>
     <div class="ov-c2">
-      <div class="panel panel-pad">
+      <div class="panel panel-pad ov-policy">
         ${rulesSummary(S.routing.rules)}
         ${countryButtons()}
-        <div style="margin-top:10px">${!balOn() ? th("ov.everything_else", { exit: effChip(S.global_effective, S.routing.default) })
+        <div class="ov-default">${!balOn() ? th("ov.everything_else", { exit: effChip(S.global_effective, S.routing.default) })
           : balMembers().length ? th("ov.everything_bal", { exits: balMembers().map((id) => outChip("up:" + id)).join(" ") })
           : th("ov.everything_bal_down", { exit: effChip(S.global_effective, S.routing.default) })}</div>
       </div>
-      <div class="section-head" style="margin-top:20px"><h2>${esc(t("ov.log"))}</h2></div>
+      <div class="section-head log-head"><h2>${esc(t("ov.log"))}</h2></div>
       <div class="panel panel-pad ov-log">${ev}</div>
     </div>
   </div>`;
