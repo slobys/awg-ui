@@ -135,6 +135,55 @@ class EngineQuestionTest(InstallerBase):
         self.assertLess(k, SH.index('step "Starting"'))                # сервер на хосте создаёт панель при запуске
 
 
+class DebianHeadersTest(InstallerBase):
+    def setUp(self):
+        super().setUp()
+        self.script = r"""
+uname() { case "$1" in -m) echo x86_64;; -r) echo 6.12.121+deb13-cloud-amd64;; esac; }
+apt-cache() { [[ "$2" != linux-headers-* || "$AVAILABLE" == yes ]]; }
+apt-get() {
+    if [[ "$*" == *linux-headers-* && "$AVAILABLE" == no ]]; then
+        echo "E: Unable to locate package linux-headers-$(uname -r)" >&2
+        return 100
+    fi
+    command apt-get "$@"
+}
+python3() { echo "python3 $*" >> "$LOG"; return "$RESULT"; }
+amnezia_ppa_debian() { echo "PPA" >> "$LOG"; }
+"""
+
+    def run_install(self, command="install_kernel", available="no", result="0", os_id="debian"):
+        return self.run_sh(self.script + command + "\n", os_id=os_id, ver="13" if os_id == "debian" else "24.04",
+                           AWGR_YES="y", AVAILABLE=available, RESULT=result, DIR="/opt/awg-router")
+
+    def test_missing_headers_recovered_before_dkms(self):
+        rc, out, calls = self.run_install()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("OK Kernel module loaded", out)
+        self.assertEqual(calls.count("python3 -I /opt/awg-router/tools/debian_headers.py"), 1)
+        self.assertLess(calls.index("python3"), calls.index("PPA"))
+        self.assertIn("modprobe amneziawg", calls)
+
+    def test_failure_stops_panel_but_not_first_install(self):
+        for command, expected in (("install_kernel", 1), ("KERNEL_SOFT=1 install_kernel || echo CONTINUE", 0)):
+            with self.subTest(command=command):
+                rc, out, calls = self.run_install(command, result="1")
+                self.assertEqual(rc, expected, out)
+                self.assertIn("amneziawg-go", out)
+                self.assertEqual("CONTINUE" in out, expected == 0)
+                self.assertNotIn("PPA", calls)
+                self.assertNotIn("modprobe", calls)
+
+    def test_regular_install_does_not_use_snapshot(self):
+        rc, out, calls = self.run_install(available="yes")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("linux-headers-6.12.121+deb13-cloud-amd64 dkms gnupg curl", calls)
+        self.assertNotIn("python3", calls)
+        rc, out, calls = self.run_install(os_id="ubuntu")
+        self.assertEqual(rc, 1, out)
+        self.assertNotIn("python3", calls)
+
+
 class SoftFailTest(InstallerBase):
     """При установке сбой модуля — предупреждение, установка идёт дальше на amneziawg-go."""
 

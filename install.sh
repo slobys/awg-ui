@@ -496,8 +496,16 @@ install_kernel() {
   fi
   export DEBIAN_FRONTEND=noninteractive    # a fresh VM may run unattended-upgrades: wait for the apt lock
   apt-get update -qq -o DPkg::Lock::Timeout=300 >/dev/null || { kfail "apt-get update failed. The AWG server keeps using amneziawg-go."; return 1; }
-  apt-get install -y -qq "linux-headers-$(uname -r)" dkms gnupg curl -o DPkg::Lock::Timeout=300 >/dev/null \
-    || { kfail "Could not install the kernel headers for $(uname -r) (a custom kernel?). The AWG server keeps using amneziawg-go."; return 1; }
+  # Debian can retire a cloud kernel's headers before the next reboot. Keep this
+  # fallback in the release itself: updates replace any deployment-time patches.
+  if [ "$id" = debian ] && ! apt-cache show "linux-headers-$(uname -r)" >/dev/null 2>&1; then
+    echo "  Headers for $(uname -r) are missing from APT. Checking signed Debian snapshots …"
+    python3 -I "$DIR/tools/debian_headers.py" \
+      || { kfail "Could not recover matching Debian headers for $(uname -r). Check the snapshot error above. The AWG server keeps using amneziawg-go."; return 1; }
+  else
+    apt-get install -y -qq "linux-headers-$(uname -r)" dkms gnupg curl -o DPkg::Lock::Timeout=300 >/dev/null \
+      || { kfail "Could not install the kernel headers or build tools for $(uname -r). The AWG server keeps using amneziawg-go."; return 1; }
+  fi
   if [ "$id" = ubuntu ]; then
     # Launchpad's API now and then cuts an answer short (IncompleteRead): three tries before giving up
     apt-get install -y -qq software-properties-common python3-launchpadlib -o DPkg::Lock::Timeout=300 >/dev/null \

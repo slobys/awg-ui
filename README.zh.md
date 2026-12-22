@@ -276,6 +276,8 @@ AmneziaWG 可以作为 Linux 内核模块运行，也可以作为 `amneziawg-go`
 2. 已安装的面板：点击 **安装模块** 按钮（在顶部通知中或 **服务器 → AmneziaWG 引擎** 中），或在服务器上运行 `sudo awg-router install-kernel`。模块从 Amnezia PPA 编译，检查版本为 3.x（更旧的版本会被删除），并在系统启动时加载（`/etc/modules-load.d/amneziawg.conf`）。之后面板会提示重启 AWG 服务器：服务器会自行改用模块（awg-quick 优先使用内核）。
 3. 通往出口的隧道跟随服务器：同样使用模块，无需任何选择。若想让出口固定使用某个引擎而不跟随服务器（例如排查问题时查看 amneziawg-go 日志），请在 `/opt/awg-router/.env` 中设置 `EXIT_ENGINE=go` 或 `EXIT_ENGINE=kernel`，然后运行 `cd /opt/awg-router && docker compose up -d`（`awg-router restart` 不会重新读取 `.env`）。
 
+**Debian 提示找不到内核头文件时**，安装程序会按正在运行的内核版本和架构查询 [Debian 官方快照](https://snapshot.debian.org/)，通过 APT 验签后补齐匹配的头文件和构建工具。历史源只用于本次下载，不会写入系统软件源。如果快照不可达、找不到匹配的软件包，或安装需要更换内核、移除软件包，就会停止安装模块，继续使用 amneziawg-go。可在 **服务器 → AmneziaWG 引擎** 查看安装日志并重试。
+
 如果模块出了问题，服务器仍保持可用：
 - 模块编译或加载失败——安装程序或按钮会提示，服务器使用 amneziawg-go 运行；
 - 内核更新后模块无法加载——服务器会自行以 amneziawg-go 启动，面板会提示（Telegram 中也会）并建议重新安装模块；

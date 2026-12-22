@@ -276,6 +276,8 @@ How to get the module:
 2. On an installed panel: the **Install the module** button (in the notice at the top or in **Server → AmneziaWG engine**), or `sudo awg-router install-kernel` on the server. The module is built from the Amnezia PPA, checked to be 3.x (an older one is removed) and loaded at boot (`/etc/modules-load.d/amneziawg.conf`). Then the panel offers to restart the AWG server: it picks the module by itself (awg-quick prefers the kernel).
 3. Tunnels to exits follow the server: on the module too, with nothing to pick. To keep exits on one engine regardless of the server (for example, to read the amneziawg-go logs while looking into a problem), set `EXIT_ENGINE=go` or `EXIT_ENGINE=kernel` in `/opt/awg-router/.env` and run `cd /opt/awg-router && docker compose up -d` (`awg-router restart` doesn't apply changes in `.env`).
 
+If Debian has retired the running kernel's headers, the installer checks [Debian snapshots](https://snapshot.debian.org/) for that exact version and architecture. APT verifies the temporary archive and downloads only matching headers and kernel build tools. The system's sources stay unchanged. If recovery fails or would remove packages or replace the kernel, AWG stays on amneziawg-go. Check the install log under **Server → AmneziaWG engine** and retry there.
+
 If something is wrong with the module, the server stays reachable:
 - the module didn't build or load — the installer or the button says so, and the server runs on amneziawg-go;
 - after a kernel update the module no longer loads — the server comes up on amneziawg-go by itself, and the panel says so (in Telegram too) and offers to install the module again;
