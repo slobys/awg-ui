@@ -71,15 +71,10 @@ h3 { font-size: 1rem; font-weight: 600; margin: 0; }
 /* ---------- brand ---------- */
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 660; font-size: 1.13rem; line-height: 1.22; letter-spacing: -.025em; }
 .brand-mark {
-  width: 40px; height: 40px; flex: none; position: relative; border-radius: 12px;
-  background: linear-gradient(#2f6feb, #2f6feb) center / 15px 3px no-repeat, #fff;
-  box-shadow: 0 2px 6px #16255912, 0 0 0 1px #19234308;
+  width: 40px; height: 40px; flex: none; border-radius: 23.44%;
+  background: url("icons/awg.svg") center / contain no-repeat;
+  box-shadow: 0 2px 5px #0755c51a;
 }
-.brand-mark::before, .brand-mark::after {
-  content: ""; position: absolute; top: 14px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
-}
-.brand-mark::before { left: 6px; background: #2f6feb; }
-.brand-mark::after { right: 6px; border: 2.5px solid #0e9f6e; background: #fff; }
 .sidebar .brand { display: grid; grid-template-columns: auto 1fr; gap: 3px 11px; }
 .sidebar .brand-mark { grid-row: span 2; }
 .brand-traffic { grid-column: 2; font-size: .775rem; font-weight: 450; color: var(--muted); letter-spacing: 0; }
@@ -747,8 +742,8 @@ dialog #toasts { top: 12px; bottom: auto; }
   justify-self: center; width: min(400px, 100%); background: var(--surface); padding: 42px clamp(24px, 5vw, 38px);
   border-radius: 26px; border: 1px solid var(--rule); box-shadow: 0 12px 48px #15172f0a, var(--shadow);
 }
-.brand-lg { flex-direction: column; gap: 18px; font-size: 1.75rem; }
-.brand-lg .brand-mark { transform: scale(1.65); margin: 14px; box-shadow: 0 2px 8px #17315e12, 0 0 0 1px #17315e0d; }
+.brand-lg { flex-direction: column; gap: 15px; font-size: 1.875rem; font-weight: 700; }
+.brand-lg .brand-mark { width: 76px; height: 76px; box-shadow: 0 6px 16px -4px #0560db4d; }
 .login-box input { font-size: 1rem; min-height: 46px; border-radius: 12px; }
 .login-box .btn.wide { margin-top: 6px; border-radius: 12px; min-height: 46px; font-size: 1rem; }
 #login-err { margin-bottom: 12px; }
@@ -769,7 +764,6 @@ dialog #toasts { top: 12px; bottom: auto; }
 
 /* ---------- справа налево ---------- */
 [dir="rtl"] select { background-position: left 11px center; }
-[dir="rtl"] .brand-mark { transform: scaleX(-1); }
 :lang(fa) body, :lang(fa) button, :lang(fa) input, :lang(fa) select { line-height: 1.6; }
 :lang(zh) .muted, :lang(fa) .muted { letter-spacing: 0; }
 :lang(fa) ol { list-style-type: persian; }

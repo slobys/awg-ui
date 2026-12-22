@@ -304,6 +304,22 @@ class EarlyWarningTest(unittest.TestCase):
 
 
 class ManifestTest(unittest.TestCase):
+    def test_awg_brand_and_shared_icon(self):
+        st = os.path.join(ROOT, "app", "static")
+        for name, prefix in (("index.html", "static/"), ("share.html", "/s/assets/")):
+            with open(os.path.join(st, name), encoding="utf-8") as f:
+                html = f.read()
+            self.assertIn("<title>AWG</title>", html)
+            self.assertIn('aria-hidden="true"></span>AWG', html)
+            self.assertNotIn("AWG Router", html)
+            self.assertIn(f'href="{prefix}icons/awg.svg"', html)
+        self.assertIn("icons/awg.svg", panel.app.public_files)
+        with open(os.path.join(st, "app.css"), encoding="utf-8") as f:
+            self.assertIn('url("icons/awg.svg")', f.read())
+        with open(os.path.join(st, "manifest.webmanifest"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual((manifest["name"], manifest["short_name"]), ("AWG", "AWG"))
+
     def test_manifest(self):
         st = os.path.join(ROOT, "app", "static")
         with open(os.path.join(st, "manifest.webmanifest")) as f:

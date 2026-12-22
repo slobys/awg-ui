@@ -97,10 +97,15 @@ ICONS = {
     "scale": '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/>',
 }
 ICON_SIZES = (44, 40)
-# значок логотипа — готовые точки RGB на белом (кольцо поверх перемычки без шва); (ширина, высота) и стиль слова
-LOGOS = {"menu": (160, 65, "logo60"), "status": (138, 56, "logo52")}
-LOGO_SVG = ('<circle cx="44" cy="44" r="44" fill="#2F6FED"/><rect x="80" y="36" width="56" height="16" fill="#2F6FED"/>'
-            '<circle cx="172" cy="44" r="35" fill="none" stroke="#0E9F6E" stroke-width="18"/>')
+# Один знак на карточках и в панели. Файл нужен только при сборке и сверке атласа.
+LOGOS = {"menu": (68, 68, "logo60"), "status": (58, 58, "logo52")}
+
+
+def logo_svg() -> str:
+    with open(os.path.join(os.path.dirname(__file__), "static", "icons", "awg.svg"), encoding="ascii") as f:
+        return f.read().strip()
+
+
 DOT = 16                   # точка в пометке «Работает»
 
 INK = (22, 27, 38)
@@ -155,7 +160,7 @@ def needed(texts: dict) -> dict[str, list[str]]:
 
 def spec_sum(texts: dict) -> str:
     """Отпечаток того, что нужно атласу: другой — атлас устарел (тест AtlasTest)."""
-    raw = json.dumps([STYLES, sorted(needed(texts)), ICONS, LOGOS, LOGO_SVG], sort_keys=True, ensure_ascii=False)
+    raw = json.dumps([STYLES, sorted(needed(texts)), ICONS, LOGOS, logo_svg()], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 

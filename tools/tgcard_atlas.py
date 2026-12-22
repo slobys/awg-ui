@@ -108,7 +108,7 @@ def main() -> int:
                 r = pg.evaluate("a => svg(...a)", [tgcard.ICONS[name], "0 0 24 24", size, size, False])
             elif kind == "l":
                 _, _, w, h = spec
-                r = pg.evaluate("a => svg(...a)", [tgcard.LOGO_SVG, "0 0 216 88", w, h, True])
+                r = pg.evaluate("a => svg(...a)", [tgcard.logo_svg(), "0 0 128 128", w, h, True])
             else:
                 _, size = spec
                 r = pg.evaluate("a => svg(...a)", ['<circle cx="12" cy="12" r="12" fill="#fff" stroke="none"/>',

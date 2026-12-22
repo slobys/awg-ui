@@ -3,6 +3,10 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
+## 1.26.3 — unreleased
+
+- Updated the AWG icon across sign-in, navigation, shared profiles, installed apps and Telegram cards.
+
 ## 1.26.2 — 2026-12-22
 
 - Renamed the panel to AWG. New browsers start in Simplified Chinese and keep manual language choices.
