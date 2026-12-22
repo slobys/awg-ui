@@ -393,7 +393,7 @@ class InstallerImagesTest(unittest.TestCase):
 
     def test_foreign_cpu_image_is_built_here(self):
         out, log = self.t.run_sh(HOST_ARCH="aarch64", IMG_ARCH="amd64")
-        self.assertIn("docker pull ghcr.io/r-slashslash/awg-router@sha256:", log)
+        self.assertIn("docker pull ghcr.io/slobys/awg-ui@sha256:", log)
         self.assertIn("docker build -t amnezia-awg2", log)
         self.assertNotIn("docker tag", log)
         with open(os.path.join(self.t.tmp, "data", "awg-pull.log")) as f:
@@ -401,7 +401,7 @@ class InstallerImagesTest(unittest.TestCase):
 
     def test_same_cpu_image_is_used(self):
         out, log = self.t.run_sh(HOST_ARCH="aarch64", IMG_ARCH="arm64")
-        self.assertIn("docker tag ghcr.io/r-slashslash/awg-router@sha256:", log)
+        self.assertIn("docker tag ghcr.io/slobys/awg-ui@sha256:", log)
         self.assertNotIn("docker build", log)
 
     def test_little_disk_space_no_build(self):

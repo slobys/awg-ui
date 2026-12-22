@@ -19,8 +19,8 @@ from tests import test_v1106
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIGEST = "sha256:" + "ab" * 32
-PANEL = "ghcr.io/r-slashslash/awg-router@" + DIGEST
-SERVER = "ghcr.io/r-slashslash/awg-router@sha256:" + "cd" * 32
+PANEL = "ghcr.io/slobys/awg-ui@" + DIGEST
+SERVER = "ghcr.io/slobys/awg-ui@sha256:" + "cd" * 32
 
 
 def install_sh() -> str:

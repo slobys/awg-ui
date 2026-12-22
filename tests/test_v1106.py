@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -67,8 +68,28 @@ def opener(release=None, branch=None, api=None):
 
 
 class UpdateCheckTest(unittest.TestCase):
+    def test_fork_install_and_update_sources(self):
+        repo = "slobys/awg-ui"
+        with mock.patch.dict(os.environ, {}, clear=True):
+            defaults = runpy.run_path(updates.__file__, run_name="app._check_defaults")
+        self.assertEqual(defaults["RELEASE_URL"], f"https://github.com/{repo}/releases/latest")
+        self.assertEqual(defaults["API_URL"], f"https://api.github.com/repos/{repo}/releases/latest")
+        self.assertEqual(defaults["URL"], f"https://raw.githubusercontent.com/{repo}/main/app/version.py")
+
+        def read(name):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                return f.read()
+
+        self.assertIn('REPO="${AWGR_REPO:-slobys/awg-ui}"', read("install.sh"))
+        self.assertIn(f"https://github.com/{repo}/releases/tag/", read("app/static/js/system.js"))
+        for name in ("README.md", "README.zh.md", "README.ru.md", "README.fa.md"):
+            self.assertIn(f"curl -fsSL https://raw.githubusercontent.com/{repo}/main/install.sh | bash", read(name))
+            self.assertIn(f"AWGR_REPO={repo} awg-router update", read(name))
+        for name in ("Dockerfile", "awg-server/Dockerfile"):
+            self.assertIn(f'org.opencontainers.image.source="https://github.com/{repo}"', read(name))
+
     def test_latest_release_wins(self):
-        urlopen, calls = opener(release="https://github.com/r-slashslash/AWG-Router/releases/tag/v9.1.2",
+        urlopen, calls = opener(release="https://github.com/slobys/awg-ui/releases/tag/v9.1.2",
                                 branch="9.9.9")
         with mock.patch("urllib.request.urlopen", urlopen):
             self.assertEqual(updates.latest_version(), "9.1.2")
@@ -76,7 +97,7 @@ class UpdateCheckTest(unittest.TestCase):
 
     def test_no_release_falls_back_to_branch(self):
         # /releases/latest без релизов переадресует на список релизов — версии в адресе нет; API отвечает 404
-        for release in ("https://github.com/r-slashslash/AWG-Router/releases", None):
+        for release in ("https://github.com/slobys/awg-ui/releases", None):
             urlopen, _ = opener(release=release, branch="1.2.3", api=404)
             with mock.patch("urllib.request.urlopen", urlopen):
                 self.assertEqual(updates.latest_version(), "1.2.3")

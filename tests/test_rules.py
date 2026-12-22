@@ -586,7 +586,7 @@ class ReadmeFactsTest(unittest.TestCase):
             line = next(x for x in text.splitlines() if x.startswith(fw))
             self.assertIn("UDP", line, name)
             self.assertIn(trouble, text, name)
-            self.assertIn("AWGR_SRC_URL=https://github.com/r-slashslash/AWG-Router/releases/download/vX.Y.Z/", text, name)
+            self.assertIn("AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/", text, name)
             self.assertIn("100.100.100.200", text, name)
             self.assertIn("168.63.129.16", text, name)            # Azure (Л1.07)
         head = read("install.sh")[:3000]

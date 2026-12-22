@@ -3,21 +3,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/r-slashslash/AWG-Router/releases/latest"><img src="https://img.shields.io/github/v/release/r-slashslash/AWG-Router" alt="Release"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/releases"><img src="https://img.shields.io/github/downloads/r-slashslash/AWG-Router/total" alt="Downloads"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/blob/main/LICENSE"><img src="https://img.shields.io/github/license/r-slashslash/AWG-Router" alt="License: MIT"></a>
+  <a href="https://github.com/slobys/awg-ui/releases/latest"><img src="https://img.shields.io/github/v/release/slobys/awg-ui" alt="Release"></a>
+  <a href="https://github.com/slobys/awg-ui/releases"><img src="https://img.shields.io/github/downloads/slobys/awg-ui/total" alt="Downloads"></a>
+  <a href="https://github.com/slobys/awg-ui/blob/main/LICENSE"><img src="https://img.shields.io/github/license/slobys/awg-ui" alt="License: MIT"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/r-slashslash/AWG-Router/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml"><img src="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/slobys/awg-ui/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml"><img src="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/pkgs/container/awg-router"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
+  <a href="https://github.com/slobys/awg-ui/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
+  <a href="https://github.com/slobys/awg-ui/pkgs/container/awg-ui"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
   <img src="https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen" alt="Dependencies: Python standard library only">
 </p>
 
 <div dir="rtl">
 
 # AWG Router
+
+بر پایهٔ [AWG Router](https://github.com/r-slashslash/AWG-Router) نسخهٔ 1.26.0 با مجوز MIT. نصب و به‌روزرسانی این نسخه از **slobys/awg-ui** انجام می‌شود.
 
 پنل وب برای **AmneziaWG**: کاربران، تنظیمات تونل، مسیریابی آبشاری و مسیریابی جداگانه برای هر کلاینت، همه در یک جا.
 
@@ -28,7 +30,7 @@
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 <div dir="rtl">
@@ -37,9 +39,15 @@ curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/instal
 
 </div>
 
-<p align="center">
-  <img src="docs/screenshots/install.gif" alt="نصب با یک فرمان، سپس پنل: ورود، قانون‌های روسیه با یک دکمه، کلاینت تازه با کد QR، خروجی‌ها و مسیریابی" width="860">
-</p>
+<div dir="rtl">
+
+**مهاجرت از نسخهٔ اصلی** — از تنظیمات پشتیبان بگیرید و یک بار دستور زیر را با کاربر root اجرا کنید. پس از آن از پنل یا دستور `awg-router update` استفاده کنید.
+
+</div>
+
+```bash
+AWGR_REPO=slobys/awg-ui awg-router update
+```
 
 <div dir="rtl">
 
@@ -154,7 +162,7 @@ curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/instal
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 <div dir="rtl">
@@ -218,7 +226,7 @@ curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/instal
 </div>
 
 ```bash
-AWGR_SRC_URL=https://github.com/r-slashslash/AWG-Router/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
+AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
 ```
 
 <div dir="rtl">
@@ -378,7 +386,7 @@ ssh -N -L PORT:127.0.0.1:PORT root@SERVER_IP
 - شبکه‌های خصوصی سرور (<bdi>`10.0.0.0/8`</bdi>، <bdi>`172.16.0.0/12`</bdi>، <bdi>`192.168.0.0/16`</bdi>، <bdi>`100.64.0.0/10`</bdi> — مثلاً شبکهٔ داخلی میزبانی) با هر قانونی، حتی با **مسدود**، از خود سرور در دسترس کلاینت‌ها هستند؛ قانون‌هایی با این شبکه‌ها روی آن‌ها اثری ندارند.
 - لینک شخصی و دعوت ربات، پیکربندی کلاینت را به هر کسی که آن‌ها را باز کند می‌دهند: فقط برای خود آن فرد بفرستید. **تازه کردن** در پنجرهٔ کلاینت قبلی‌ها را بی‌اعتبار می‌کند.
 - پشتیبان کلیدهای خصوصی سرور و همهٔ کلاینت‌ها را دارد. برای پشتیبان‌های دانلودی و پشتیبان‌های تلگرام رمز تعیین کنید.
-- از نسخهٔ 1.19.1 ایمیج‌ها و آرشیو را GitHub Actions می‌سازد و گواهی امضاشدهٔ ساخت دارند؛ ایمیج‌ها فهرست اجزا (SBOM) هم دارند. دانلود را می‌توان با `gh attestation verify oci://ghcr.io/r-slashslash/awg-router:<version> -R r-slashslash/AWG-Router` (ایمیج‌ها) یا `gh attestation verify awg-router.tar.gz -R r-slashslash/AWG-Router` (آرشیو) بررسی کرد.
+- از نسخهٔ 1.19.1 ایمیج‌ها و آرشیو را GitHub Actions می‌سازد و گواهی امضاشدهٔ ساخت دارند؛ ایمیج‌ها فهرست اجزا (SBOM) هم دارند. دانلود را می‌توان با `gh attestation verify oci://ghcr.io/slobys/awg-ui:<version> -R slobys/awg-ui` (ایمیج‌ها) یا `gh attestation verify awg-router.tar.gz -R slobys/awg-ui` (آرشیو) بررسی کرد.
 
 ## محدودیت‌ها
 
@@ -419,22 +427,22 @@ DRY_RUN=1 PANEL_PASSWORD=demo DATA_DIR=./demo python3 -m app.main       # demo w
 
 <table>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>بستهٔ Compose در دبیان ۱۳ <a href="https://github.com/r-slashslash/AWG-Router/issues/1">&lrm;#1&lrm;</a>، ترافیک به تفکیک خروجی <a href="https://github.com/r-slashslash/AWG-Router/issues/2">&lrm;#2&lrm;</a>، تلگرام از طریق خروجی <a href="https://github.com/r-slashslash/AWG-Router/issues/3">&lrm;#3&lrm;</a>، درگاه 80 مشترک با وب‌سرور <a href="https://github.com/r-slashslash/AWG-Router/issues/4">&lrm;#4&lrm;</a>، نام کلاینت در پیکربندی <a href="https://github.com/r-slashslash/AWG-Router/issues/7">&lrm;#7&lrm;</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>کدهای QR که در AmneziaWG اندروید به‌خوبی خوانده می‌شوند <a href="https://github.com/r-slashslash/AWG-Router/issues/5">&lrm;#5&lrm;</a>، دامنهٔ پنل در پیکربندی کلاینت‌ها <a href="https://github.com/r-slashslash/AWG-Router/issues/22">&lrm;#22&lrm;</a> <a href="https://github.com/r-slashslash/AWG-Router/pull/23">&lrm;#23&lrm;</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>خروجی با نام دامنه در Endpoint <a href="https://github.com/r-slashslash/AWG-Router/issues/6">&lrm;#6&lrm;</a>، ایمیج‌های آماده برای روسیه، چین و ایران <a href="https://github.com/r-slashslash/AWG-Router/issues/8">&lrm;#8&lrm;</a>، بررسی سلامت خروجی SOCKS5 <a href="https://github.com/r-slashslash/AWG-Router/issues/9">&lrm;#9&lrm;</a>، اعلان‌های تلگرام مستقل از خروجی ازکارافتاده <a href="https://github.com/r-slashslash/AWG-Router/issues/10">&lrm;#10&lrm;</a>، دانلود نسخه از راه API گیت‌هاب وقتی github.com فایل را نمی‌دهد <a href="https://github.com/r-slashslash/AWG-Router/pull/13">&lrm;#13&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>بستهٔ Compose در دبیان ۱۳ <a href="https://github.com/slobys/awg-ui/issues/1">&lrm;#1&lrm;</a>، ترافیک به تفکیک خروجی <a href="https://github.com/slobys/awg-ui/issues/2">&lrm;#2&lrm;</a>، تلگرام از طریق خروجی <a href="https://github.com/slobys/awg-ui/issues/3">&lrm;#3&lrm;</a>، درگاه 80 مشترک با وب‌سرور <a href="https://github.com/slobys/awg-ui/issues/4">&lrm;#4&lrm;</a>، نام کلاینت در پیکربندی <a href="https://github.com/slobys/awg-ui/issues/7">&lrm;#7&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>کدهای QR که در AmneziaWG اندروید به‌خوبی خوانده می‌شوند <a href="https://github.com/slobys/awg-ui/issues/5">&lrm;#5&lrm;</a>، دامنهٔ پنل در پیکربندی کلاینت‌ها <a href="https://github.com/slobys/awg-ui/issues/22">&lrm;#22&lrm;</a> <a href="https://github.com/slobys/awg-ui/pull/23">&lrm;#23&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>خروجی با نام دامنه در Endpoint <a href="https://github.com/slobys/awg-ui/issues/6">&lrm;#6&lrm;</a>، ایمیج‌های آماده برای روسیه، چین و ایران <a href="https://github.com/slobys/awg-ui/issues/8">&lrm;#8&lrm;</a>، بررسی سلامت خروجی SOCKS5 <a href="https://github.com/slobys/awg-ui/issues/9">&lrm;#9&lrm;</a>، اعلان‌های تلگرام مستقل از خروجی ازکارافتاده <a href="https://github.com/slobys/awg-ui/issues/10">&lrm;#10&lrm;</a>، دانلود نسخه از راه API گیت‌هاب وقتی github.com فایل را نمی‌دهد <a href="https://github.com/slobys/awg-ui/pull/13">&lrm;#13&lrm;</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>قانون‌های دامنه با جابه‌جایی داده درون هسته <a href="https://github.com/r-slashslash/AWG-Router/pull/19">&lrm;#19&lrm;</a>، بررسی درگاه اشغال‌شده در نصب‌کننده <a href="https://github.com/r-slashslash/AWG-Router/pull/17">&lrm;#17&lrm;</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>خروجی IPv6 و آدرس پنل در حالت کانتینر <a href="https://github.com/r-slashslash/AWG-Router/issues/20">&lrm;#20&lrm;</a>، موتور ماژول هسته <a href="https://github.com/r-slashslash/AWG-Router/issues/24">&lrm;#24&lrm;</a>، انتقال سرور و حذف <a href="https://github.com/r-slashslash/AWG-Router/issues/25">&lrm;#25&lrm;</a>، فیلد زیرشبکه <a href="https://github.com/r-slashslash/AWG-Router/issues/26">&lrm;#26&lrm;</a>، نصب دوباره روی سرور میزبان <a href="https://github.com/r-slashslash/AWG-Router/issues/27">&lrm;#27&lrm;</a>، دکمهٔ روز/شب <a href="https://github.com/r-slashslash/AWG-Router/issues/38">&lrm;#38&lrm;</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>اعتبارسنجی Let's Encrypt از راه وب‌سرور روی درگاه 80 <a href="https://github.com/r-slashslash/AWG-Router/issues/21">&lrm;#21&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>قانون‌های دامنه با جابه‌جایی داده درون هسته <a href="https://github.com/slobys/awg-ui/pull/19">&lrm;#19&lrm;</a>، بررسی درگاه اشغال‌شده در نصب‌کننده <a href="https://github.com/slobys/awg-ui/pull/17">&lrm;#17&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>خروجی IPv6 و آدرس پنل در حالت کانتینر <a href="https://github.com/slobys/awg-ui/issues/20">&lrm;#20&lrm;</a>، موتور ماژول هسته <a href="https://github.com/slobys/awg-ui/issues/24">&lrm;#24&lrm;</a>، انتقال سرور و حذف <a href="https://github.com/slobys/awg-ui/issues/25">&lrm;#25&lrm;</a>، فیلد زیرشبکه <a href="https://github.com/slobys/awg-ui/issues/26">&lrm;#26&lrm;</a>، نصب دوباره روی سرور میزبان <a href="https://github.com/slobys/awg-ui/issues/27">&lrm;#27&lrm;</a>، دکمهٔ روز/شب <a href="https://github.com/slobys/awg-ui/issues/38">&lrm;#38&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>اعتبارسنجی Let's Encrypt از راه وب‌سرور روی درگاه 80 <a href="https://github.com/slobys/awg-ui/issues/21">&lrm;#21&lrm;</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>چند آدرس سرور در پیکربندی کلاینت‌ها <a href="https://github.com/r-slashslash/AWG-Router/issues/37">&lrm;#37&lrm;</a>، نام سرور در زبانهٔ مرورگر <a href="https://github.com/r-slashslash/AWG-Router/issues/38">&lrm;#38&lrm;</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>توزیع بار درون قانون <a href="https://github.com/r-slashslash/AWG-Router/issues/53">#53</a>, ترافیک هر قانون <a href="https://github.com/r-slashslash/AWG-Router/issues/54">#54</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>گواهی Let's Encrypt از راه DNS ‏Cloudflare <a href="https://github.com/r-slashslash/AWG-Router/pull/51">#51</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>چند آدرس سرور در پیکربندی کلاینت‌ها <a href="https://github.com/slobys/awg-ui/issues/37">&lrm;#37&lrm;</a>، نام سرور در زبانهٔ مرورگر <a href="https://github.com/slobys/awg-ui/issues/38">&lrm;#38&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>توزیع بار درون قانون <a href="https://github.com/slobys/awg-ui/issues/53">#53</a>, ترافیک هر قانون <a href="https://github.com/slobys/awg-ui/issues/54">#54</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>گواهی Let's Encrypt از راه DNS ‏Cloudflare <a href="https://github.com/slobys/awg-ui/pull/51">#51</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>علت نصب‌نشدن Docker Compose در خطای نصب‌کننده <a href="https://github.com/r-slashslash/AWG-Router/issues/57">&lrm;#57&lrm;</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>علت نصب‌نشدن Docker Compose در خطای نصب‌کننده <a href="https://github.com/slobys/awg-ui/issues/57">&lrm;#57&lrm;</a></sub></td>
 </tr>
 </table>
 

@@ -3,19 +3,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/r-slashslash/AWG-Router/releases/latest"><img src="https://img.shields.io/github/v/release/r-slashslash/AWG-Router" alt="Release"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/releases"><img src="https://img.shields.io/github/downloads/r-slashslash/AWG-Router/total" alt="Downloads"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/blob/main/LICENSE"><img src="https://img.shields.io/github/license/r-slashslash/AWG-Router" alt="License: MIT"></a>
+  <a href="https://github.com/slobys/awg-ui/releases/latest"><img src="https://img.shields.io/github/v/release/slobys/awg-ui" alt="Release"></a>
+  <a href="https://github.com/slobys/awg-ui/releases"><img src="https://img.shields.io/github/downloads/slobys/awg-ui/total" alt="Downloads"></a>
+  <a href="https://github.com/slobys/awg-ui/blob/main/LICENSE"><img src="https://img.shields.io/github/license/slobys/awg-ui" alt="License: MIT"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/r-slashslash/AWG-Router/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml"><img src="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/slobys/awg-ui/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml"><img src="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/pkgs/container/awg-router"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
+  <a href="https://github.com/slobys/awg-ui/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
+  <a href="https://github.com/slobys/awg-ui/pkgs/container/awg-ui"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
   <img src="https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen" alt="Dependencies: Python standard library only">
 </p>
 
 # AWG Router
+
+基于 [AWG Router](https://github.com/r-slashslash/AWG-Router) 1.26.0（MIT）开发。此版本的一键安装和在线更新均来自 **slobys/awg-ui**。
 
 **AmneziaWG** 的 Web 管理面板：用户、隧道设置、级联路由以及为每个客户端单独设置的路由，集中在一个地方管理。
 
@@ -24,14 +26,16 @@
 **快速开始**——在 Ubuntu 或 Debian 服务器上以 root 身份运行（没有 Docker 时安装程序会自动安装）。如果主机商有自己的防火墙（AWS、Oracle、Google Cloud…），请先在其中开放 TCP 80 端口。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 安装程序会完成全部配置（包括 Docker Compose），并在结束时显示面板链接和密码。详情见[安装](#安装)。
 
-<p align="center">
-  <img src="docs/screenshots/install.gif" alt="一条命令完成安装，然后是面板：登录、一键应用俄罗斯规则、新客户端及其二维码、出口和路由" width="860">
-</p>
+**从原版迁移**　先备份配置，在服务器上以 root 身份执行一次以下命令。以后直接在面板更新，或运行 `awg-router update`。
+
+```bash
+AWGR_REPO=slobys/awg-ui awg-router update
+```
 
 ```
 客户端 ──AWG──► 本服务器
@@ -135,7 +139,7 @@ AWG Router 让你的 AmneziaWG 服务器成为级联的入口（中转服务器�
 需要一台 **Ubuntu 20.04+ 或 Debian 11+** 服务器（内核模块需要 22.04+ 或 12+），x86_64 或 arm64；如果没有 `curl`：`apt-get install -y curl`。请以 root 身份运行（如果用其他用户登录，先执行 `sudo -i`）。如果没有 Docker，安装程序会自动安装。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 安装程序会把面板下载到 `/opt/awg-router`。它使用英文界面，会问几个问题：
@@ -191,7 +195,7 @@ curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/instal
 以 root 身份运行（在 root shell 中：把变量写在 `sudo` 前面会丢失该变量）：
 
 ```bash
-AWGR_SRC_URL=https://github.com/r-slashslash/AWG-Router/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
+AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
 ```
 
 设置、客户端和备份都会保留。以这种方式指定的本项目发布归档会按其旁边的 `.sha256` 检查（其他地址的归档不检查）。1.25.0 之前的版本会把服务器上的 Docker Compose 和 buildx 更新为 GitHub 上的最新版本，本项目未检查过这些版本；在这种回退之前安装程序会发出警告。旧版本不认识的内容写在你所离开版本的发布说明中「回退」部分。不带该变量运行 `awg-router update` 会重新安装最新版本。
@@ -345,7 +349,7 @@ AmneziaWG 可以作为 Linux 内核模块运行，也可以作为 `amneziawg-go`
 - 服务器的私有网络（`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`、`100.64.0.0/10`——例如主机商的内部网络）无论规则如何都从服务器本身访问，选择 **阻止** 时也一样；包含这些网络的规则对它们不起作用。
 - 客户端的个人链接和机器人邀请会把该客户端的配置交给任何打开它们的人：只发给本人。客户端窗口中的**更新**会让旧的失效。
 - 备份中包含服务器和所有客户端的私钥。请为下载的备份和发送到 Telegram 的备份设置密码。
-- 从 1.19.1 起，镜像和归档由 GitHub Actions 构建，带有签名的构建证明，镜像另有 SBOM（组件清单）。下载内容可用 `gh attestation verify oci://ghcr.io/r-slashslash/awg-router:<version> -R r-slashslash/AWG-Router`（镜像）或 `gh attestation verify awg-router.tar.gz -R r-slashslash/AWG-Router`（归档）验证。
+- 从 1.19.1 起，镜像和归档由 GitHub Actions 构建，带有签名的构建证明，镜像另有 SBOM（组件清单）。下载内容可用 `gh attestation verify oci://ghcr.io/slobys/awg-ui:<version> -R slobys/awg-ui`（镜像）或 `gh attestation verify awg-router.tar.gz -R slobys/awg-ui`（归档）验证。
 
 ## 限制
 
@@ -382,22 +386,22 @@ DRY_RUN=1 PANEL_PASSWORD=demo DATA_DIR=./demo python3 -m app.main       # 无需
 
 <table>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>Debian 13 上的 Compose 软件包 <a href="https://github.com/r-slashslash/AWG-Router/issues/1">#1</a>、按出口统计流量 <a href="https://github.com/r-slashslash/AWG-Router/issues/2">#2</a>、经由出口发送 Telegram <a href="https://github.com/r-slashslash/AWG-Router/issues/3">#3</a>、与 Web 服务器共用 80 端口 <a href="https://github.com/r-slashslash/AWG-Router/issues/4">#4</a>、配置中的客户端名称 <a href="https://github.com/r-slashslash/AWG-Router/issues/7">#7</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>在 Android 版 AmneziaWG 中可稳定扫描的二维码 <a href="https://github.com/r-slashslash/AWG-Router/issues/5">#5</a>、客户端配置中的面板域名 <a href="https://github.com/r-slashslash/AWG-Router/issues/22">#22</a> <a href="https://github.com/r-slashslash/AWG-Router/pull/23">#23</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>Endpoint 使用域名的出口 <a href="https://github.com/r-slashslash/AWG-Router/issues/6">#6</a>、面向俄罗斯、中国和伊朗的现成镜像 <a href="https://github.com/r-slashslash/AWG-Router/issues/8">#8</a>、SOCKS5 出口健康检查 <a href="https://github.com/r-slashslash/AWG-Router/issues/9">#9</a>、不依赖故障出口的 Telegram 通知 <a href="https://github.com/r-slashslash/AWG-Router/issues/10">#10</a>、github.com 无法下载时通过 GitHub API 下载版本 <a href="https://github.com/r-slashslash/AWG-Router/pull/13">#13</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>Debian 13 上的 Compose 软件包 <a href="https://github.com/slobys/awg-ui/issues/1">#1</a>、按出口统计流量 <a href="https://github.com/slobys/awg-ui/issues/2">#2</a>、经由出口发送 Telegram <a href="https://github.com/slobys/awg-ui/issues/3">#3</a>、与 Web 服务器共用 80 端口 <a href="https://github.com/slobys/awg-ui/issues/4">#4</a>、配置中的客户端名称 <a href="https://github.com/slobys/awg-ui/issues/7">#7</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>在 Android 版 AmneziaWG 中可稳定扫描的二维码 <a href="https://github.com/slobys/awg-ui/issues/5">#5</a>、客户端配置中的面板域名 <a href="https://github.com/slobys/awg-ui/issues/22">#22</a> <a href="https://github.com/slobys/awg-ui/pull/23">#23</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>Endpoint 使用域名的出口 <a href="https://github.com/slobys/awg-ui/issues/6">#6</a>、面向俄罗斯、中国和伊朗的现成镜像 <a href="https://github.com/slobys/awg-ui/issues/8">#8</a>、SOCKS5 出口健康检查 <a href="https://github.com/slobys/awg-ui/issues/9">#9</a>、不依赖故障出口的 Telegram 通知 <a href="https://github.com/slobys/awg-ui/issues/10">#10</a>、github.com 无法下载时通过 GitHub API 下载版本 <a href="https://github.com/slobys/awg-ui/pull/13">#13</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>域名规则在内核中转发 <a href="https://github.com/r-slashslash/AWG-Router/pull/19">#19</a>、安装程序检查端口是否被占用 <a href="https://github.com/r-slashslash/AWG-Router/pull/17">#17</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>容器模式下的 IPv6 出口和面板地址 <a href="https://github.com/r-slashslash/AWG-Router/issues/20">#20</a>、内核模块引擎 <a href="https://github.com/r-slashslash/AWG-Router/issues/24">#24</a>、服务器迁移和卸载 <a href="https://github.com/r-slashslash/AWG-Router/issues/25">#25</a>、子网字段 <a href="https://github.com/r-slashslash/AWG-Router/issues/26">#26</a>、在主机服务器上重新安装 <a href="https://github.com/r-slashslash/AWG-Router/issues/27">#27</a>、日/夜按钮 <a href="https://github.com/r-slashslash/AWG-Router/issues/38">#38</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>通过 80 端口上的 Web 服务器进行 Let's Encrypt 验证 <a href="https://github.com/r-slashslash/AWG-Router/issues/21">#21</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>域名规则在内核中转发 <a href="https://github.com/slobys/awg-ui/pull/19">#19</a>、安装程序检查端口是否被占用 <a href="https://github.com/slobys/awg-ui/pull/17">#17</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>容器模式下的 IPv6 出口和面板地址 <a href="https://github.com/slobys/awg-ui/issues/20">#20</a>、内核模块引擎 <a href="https://github.com/slobys/awg-ui/issues/24">#24</a>、服务器迁移和卸载 <a href="https://github.com/slobys/awg-ui/issues/25">#25</a>、子网字段 <a href="https://github.com/slobys/awg-ui/issues/26">#26</a>、在主机服务器上重新安装 <a href="https://github.com/slobys/awg-ui/issues/27">#27</a>、日/夜按钮 <a href="https://github.com/slobys/awg-ui/issues/38">#38</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>通过 80 端口上的 Web 服务器进行 Let's Encrypt 验证 <a href="https://github.com/slobys/awg-ui/issues/21">#21</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>客户端配置中的多个服务器地址 <a href="https://github.com/r-slashslash/AWG-Router/issues/37">#37</a>、浏览器标签页中的服务器名称 <a href="https://github.com/r-slashslash/AWG-Router/issues/38">#38</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>规则内的负载均衡 <a href="https://github.com/r-slashslash/AWG-Router/issues/53">#53</a>, 按规则统计流量 <a href="https://github.com/r-slashslash/AWG-Router/issues/54">#54</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>通过 Cloudflare DNS 获取 Let's Encrypt 证书 <a href="https://github.com/r-slashslash/AWG-Router/pull/51">#51</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>客户端配置中的多个服务器地址 <a href="https://github.com/slobys/awg-ui/issues/37">#37</a>、浏览器标签页中的服务器名称 <a href="https://github.com/slobys/awg-ui/issues/38">#38</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>规则内的负载均衡 <a href="https://github.com/slobys/awg-ui/issues/53">#53</a>, 按规则统计流量 <a href="https://github.com/slobys/awg-ui/issues/54">#54</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>通过 Cloudflare DNS 获取 Let's Encrypt 证书 <a href="https://github.com/slobys/awg-ui/pull/51">#51</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>安装程序错误中说明 Docker Compose 未能安装的原因 <a href="https://github.com/r-slashslash/AWG-Router/issues/57">#57</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>安装程序错误中说明 Docker Compose 未能安装的原因 <a href="https://github.com/slobys/awg-ui/issues/57">#57</a></sub></td>
 </tr>
 </table>
 

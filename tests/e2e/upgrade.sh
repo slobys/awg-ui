@@ -18,7 +18,7 @@
 # Журналы — в $E2E_LOGS (по умолчанию /tmp/e2e-logs).
 set -uo pipefail
 
-REPO="${E2E_REPO:-r-slashslash/AWG-Router}"
+REPO="${E2E_REPO:-slobys/awg-ui}"
 MODE="${E2E_MODE:-container}"
 FROM="${E2E_FROM:-previous}"
 DIR=/opt/awg-router
@@ -54,9 +54,17 @@ LATEST="${TAGS[0]:-}"
 [ -n "$LATEST" ] || fail "no published release"
 TO_SRC="${E2E_TO_SRC:-}"
 [ -n "$TO_SRC" ] && LATEST="v${E2E_TO_VERSION:?E2E_TO_VERSION is needed with E2E_TO_SRC}"
+bootstrap=0
 case "$FROM" in
   latest) FROM="$LATEST" ;;
-  previous) FROM="${TAGS[1]:-}"; [ -n "$FROM" ] || fail "no previous release" ;;
+  previous)
+    FROM="${TAGS[1]:-}"
+    # Первый выпуск форка: проверяем переход с последнего коммита со старым источником обновлений.
+    if [ -z "$FROM" ] && [ "$REPO" = slobys/awg-ui ] && [ "$LATEST" = v1.26.1 ]; then
+      FROM=v1.26.0
+      bootstrap=1
+    fi
+    [ -n "$FROM" ] || fail "no previous release" ;;
 esac
 ok "from $FROM to $LATEST, AmneziaWG: $MODE"
 
@@ -64,9 +72,14 @@ ok "from $FROM to $LATEST, AmneziaWG: $MODE"
 step "Install $FROM"
 [ -e "$DIR" ] && fail "$DIR already exists: this test needs a clean machine (or E2E_CLEANUP=1)"
 tmp=$(mktemp -d)
-url="https://github.com/$REPO/releases/download/$FROM/awg-router.tar.gz"
+if [ "$bootstrap" = 1 ]; then
+  url="https://codeload.github.com/$REPO/tar.gz/f1c9d3bd070c854b0f7b9969e4d4a98c3cb7629f"
+  sum=3fa0c6a827cfd9629487d654e80ba07f9b71469331552c057163a156c0057436
+else
+  url="https://github.com/$REPO/releases/download/$FROM/awg-router.tar.gz"
+  sum=$(curl -fsSL --retry 3 "$url.sha256" | awk '{print $1}')
+fi
 curl -fsSL --retry 3 -o "$tmp/a.tgz" "$url" || fail "download $url"
-sum=$(curl -fsSL --retry 3 "$url.sha256" | awk '{print $1}')
 echo "$sum  $tmp/a.tgz" | sha256sum -c --status || fail "checksum of $url"
 mkdir -p "$DIR" && tar -xzf "$tmp/a.tgz" --strip-components=1 -C "$DIR"
 if [ -f "$DIR/IMAGES" ]; then ok "the archive has IMAGES"; else echo "  (the archive has no IMAGES: $FROM is built here)"; fi
@@ -128,11 +141,18 @@ box_before=$(srv_box || true)
 # ---------------------------------------------------------------- обновление
 step "awg-router update"
 build_mtime=$(stat -c %Y "$DIR/data/build.log" 2>/dev/null || echo none)
-AWGR_SRC_URL="$TO_SRC" awg-router update </dev/null >"$LOGS/update.log" 2>&1
+(
+  [ "$bootstrap" = 1 ] && export AWGR_REPO="$REPO"
+  AWGR_SRC_URL="$TO_SRC" awg-router update
+) </dev/null >"$LOGS/update.log" 2>&1
 rc=$?
 hide_secrets "$DIR"
 tail -n 25 "$LOGS/update.log"
 [ "$rc" = 0 ] || fail "awg-router update exit $rc"
+if [ "$bootstrap" = 1 ]; then
+  grep -Fq 'REPO="${AWGR_REPO:-slobys/awg-ui}"' "$DIR/install.sh" || fail "installer did not switch repositories"
+  grep -Fq 'os.environ.get("AWGR_REPO", "slobys/awg-ui")' "$DIR/app/updates.py" || fail "panel did not switch repositories"
+fi
 if [ -z "$TO_SRC" ] || [ -f "$DIR/IMAGES" ]; then
   grep -q "Downloading the panel" "$LOGS/update.log" || fail "the update did not download the ready image"
   grep -q "Building the panel" "$LOGS/update.log" && fail "the update built the panel instead of downloading it"

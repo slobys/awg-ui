@@ -33,13 +33,13 @@ HOST, PORT, SECRET = "203.0.113.5", 8900, "5f2a9c01e7b4"
 PASSWORD = "Q7mVx2LpR9tKw4Ns"
 URL = f"https://{HOST}:{PORT}/{SECRET}/"
 PROMPT = "root@server:~# "
-COMMAND = "curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash"
+COMMAND = "curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash"
 FONT = os.path.join(make.ROOT, "app", "static", "fonts", "JetBrainsMono.woff2")
 ARROW = [(0, 0), (0, 19), (5, 14.5), (8.5, 22), (12, 20.5), (8.5, 13), (14, 13)]   # указатель, остриё в (0, 0)
 
 # (строка, пауза после неё в мс). Разметка: [b]жирный[/], [g]зелёный[/], [c]голубой жирный[/]
 INSTALL = [
-    ("Downloading AWG Router from github.com/r-slashslash/AWG-Router into /opt/awg-router …", 900),
+    ("Downloading AWG Router from github.com/slobys/awg-ui into /opt/awg-router …", 900),
     ("", 0), ("[b]▸ Checking the system[/]", 400),
     ("  [g]✓[/] Ubuntu 24.04.4 LTS", 250),
     ("  [g]✓[/] Kernel module ifb (speed limits)", 250),

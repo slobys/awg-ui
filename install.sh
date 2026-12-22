@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AWG Router installer — a control panel for AmneziaWG.
-#   curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 #   bash install.sh                — install or update (settings are kept)
 #   bash install.sh --update       — download the latest version from GitHub and update
 #   bash install.sh --reconfigure  — choose the server mode and access method again
@@ -20,10 +20,10 @@
 #   build the images here instead of downloading the ready ones: AWGR_BUILD=1
 #   how long to wait for a ready image before building it here: AWGR_PULL_TIMEOUT=600 (seconds)
 #   go back to an earlier version (as root, not after sudo):
-#     AWGR_SRC_URL=https://github.com/r-slashslash/AWG-Router/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
+#     AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
 set -uo pipefail
 
-REPO="${AWGR_REPO:-r-slashslash/AWG-Router}"
+REPO="${AWGR_REPO:-slobys/awg-ui}"
 BRANCH="${AWGR_BRANCH:-main}"
 # An update started from the panel downloads from the address the server goes out from (1.25.0, System > "Which
 # address the server itself uses"): the panel passes it as AWGR_FROM. Unset (from the console) - as before.

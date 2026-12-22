@@ -18,7 +18,7 @@ if command -v docker >/dev/null; then
   for c in $(docker ps -aq --filter name='^awg-router$' --filter name='^amnezia-awg2' 2>/dev/null); do
     docker rm -f "$c" || true
   done
-  for i in $(docker images -q awg-router; docker images -q amnezia-awg2; docker images -q 'ghcr.io/r-slashslash/awg-router'); do
+  for i in $(docker images -q awg-router; docker images -q amnezia-awg2; docker images -q 'ghcr.io/slobys/awg-ui'); do
     docker image rm -f "$i" || true
   done
 fi

@@ -11,7 +11,7 @@
 #
 # Готовые образы: из того же коммита собираются образ панели и образ сервера AWG (оба — amd64 и arm64; сервер
 # собирается из alpine и golang с 1.22.0, для arm64 — с 1.25.0) и уходят в
-# ghcr.io/<владелец>/awg-router с тегами <VERSION> и server-<VERSION>. Их digest записывается в файл
+# ghcr.io/<владелец>/awg-ui с тегами <VERSION> и server-<VERSION>. Их digest записывается в файл
 # IMAGES внутри архива: install.sh скачивает образ по digest вместо сборки на сервере (сборка ходит
 # в dl-cdn.alpinelinux.org и в GitHub по git, а они фильтруются в России, Китае, Иране — issue #8).
 # Архив проверяется по .sha256, digest — сам по себе отпечаток содержимого, так что образ тот же,
@@ -129,7 +129,7 @@ jobs:
       - name: Image name
         if: steps.v.outputs.state != 'published' || inputs.check
         id: img
-        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/awg-router" >> "$GITHUB_OUTPUT"
+        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       # binfmt (QEMU для arm64) и BuildKit — тоже чужой код в сборке: по отпечатку, а не по метке по умолчанию
       # (latest, buildx-stable-1), которую можно переставить на другой код (глубокая проверка 1.23.0, Г8).
@@ -190,13 +190,13 @@ jobs:
           if [ "$code" = 200 ]; then
             echo "$REPO is public"
           else
-            msg="The package $REPO is not public (HTTP $code): panels will build the image themselves. Make it public once: github.com/users/${GITHUB_REPOSITORY_OWNER}/packages/container/awg-router/settings → Change visibility → Public."
+            msg="The package $REPO is not public (HTTP $code): panels will build the image themselves. Make it public once: github.com/users/${GITHUB_REPOSITORY_OWNER}/packages/container/${GITHUB_REPOSITORY#*/}/settings → Change visibility → Public."
             echo "::warning::$msg"
             echo "$msg" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Подписанное происхождение (кто, из какого коммита и каким workflow собрал); состав образов (SBOM) — заданиями
-      # sbom и sbom-sign ниже. Проверка: gh attestation verify oci://ghcr.io/<владелец>/awg-router:<версия> -R <владелец>/AWG-Router
+      # sbom и sbom-sign ниже. Проверка: gh attestation verify oci://ghcr.io/<владелец>/awg-ui:<версия> -R <владелец>/awg-ui
       # Аттестации лежат отдельными объектами рядом с образом и манифест образа не меняют (поэтому
       # provenance: false выше остаётся). continue-on-error: сбой подписи не должен ронять выпуск.
       - name: Attest the panel image (provenance)

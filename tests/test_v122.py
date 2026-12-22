@@ -706,7 +706,7 @@ class RefreshOwnServerTest(unittest.TestCase):
         with open(os.path.join(self.tmp, "awg-server", "data", "awg0.conf"), "w") as f:
             f.write("[Interface]\nListenPort = 41234\n")
         with open(os.path.join(self.tmp, "IMAGES"), "w") as f:
-            f.write("SERVER_IMAGE=ghcr.io/r-slashslash/awg-router@sha256:" + "a" * 64 + "\n")
+            f.write("SERVER_IMAGE=ghcr.io/slobys/awg-ui@sha256:" + "a" * 64 + "\n")
         os.makedirs(os.path.join(self.tmp, "data"))
         self.log = os.path.join(self.tmp, "docker.log")
         self.mark = os.path.join(self.tmp, "data", "port-change.json")
@@ -735,7 +735,7 @@ class RefreshOwnServerTest(unittest.TestCase):
 
     def test_new_image_recreates_container(self):
         out, log = self.run_sh()
-        self.assertIn("docker pull ghcr.io/r-slashslash/awg-router@sha256:" + "a" * 64, log)
+        self.assertIn("docker pull ghcr.io/slobys/awg-ui@sha256:" + "a" * 64, log)
         self.assertRegex(log, r"docker rename amnezia-awg2 amnezia-awg2-prev-\d{8}-\d{6}")
         self.assertIn("-p 41234:41234/udp", log)                            # тот же порт — конфиги клиентов те же
         self.assertIn(f"-v {self.tmp}/awg-server/data:/opt/amnezia/awg", log)

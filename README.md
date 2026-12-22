@@ -3,19 +3,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/r-slashslash/AWG-Router/releases/latest"><img src="https://img.shields.io/github/v/release/r-slashslash/AWG-Router" alt="Release"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/releases"><img src="https://img.shields.io/github/downloads/r-slashslash/AWG-Router/total" alt="Downloads"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/blob/main/LICENSE"><img src="https://img.shields.io/github/license/r-slashslash/AWG-Router" alt="License: MIT"></a>
+  <a href="https://github.com/slobys/awg-ui/releases/latest"><img src="https://img.shields.io/github/v/release/slobys/awg-ui" alt="Release"></a>
+  <a href="https://github.com/slobys/awg-ui/releases"><img src="https://img.shields.io/github/downloads/slobys/awg-ui/total" alt="Downloads"></a>
+  <a href="https://github.com/slobys/awg-ui/blob/main/LICENSE"><img src="https://img.shields.io/github/license/slobys/awg-ui" alt="License: MIT"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/r-slashslash/AWG-Router/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml"><img src="https://github.com/r-slashslash/AWG-Router/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/release.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/slobys/awg-ui/release.yml?branch=main&event=push&label=CI&logo=github" alt="CI: unit and network tests, image build"></a>
+  <a href="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml"><img src="https://github.com/slobys/awg-ui/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
   <br>
-  <a href="https://github.com/r-slashslash/AWG-Router/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
-  <a href="https://github.com/r-slashslash/AWG-Router/pkgs/container/awg-router"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
+  <a href="https://github.com/slobys/awg-ui/attestations"><img src="https://img.shields.io/badge/provenance-signed-brightgreen" alt="Signed build provenance"></a>
+  <a href="https://github.com/slobys/awg-ui/pkgs/container/awg-ui"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Docker image on ghcr.io"></a>
   <img src="https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen" alt="Dependencies: Python standard library only">
 </p>
 
 # AWG Router
+
+Based on [AWG Router](https://github.com/r-slashslash/AWG-Router) 1.26.0 (MIT). This edition installs and updates from **slobys/awg-ui**.
 
 A web panel for **AmneziaWG**: users, tunnel settings, cascade routing and individual routing for each client in one place.
 
@@ -24,14 +26,16 @@ It installs its own AmneziaWG server — in a Docker container or on the host �
 **Quick start** — on an Ubuntu or Debian server, as root (Docker is installed if it's missing). If the hosting has its own firewall (AWS, Oracle, Google Cloud…), open TCP port 80 there first.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 The installer sets up everything, including Docker Compose, and prints the panel link and password at the end. Details: [Install](#install).
 
-<p align="center">
-  <img src="docs/screenshots/install.gif" alt="Installing with one command, then the panel: sign in, rules for Russia with one button, a new client with its QR code, exits and routing" width="860">
-</p>
+**Switching from upstream** — Back up your configuration, then run this once as root. For subsequent updates use the panel or `awg-router update`.
+
+```bash
+AWGR_REPO=slobys/awg-ui awg-router update
+```
 
 ```
                                ┌── RU / CN / IR ──────────► internet (this server's IP)
@@ -135,7 +139,7 @@ Details are in [How routing works](#how-routing-works).
 You need an **Ubuntu 20.04+ or Debian 11+** server (22.04+ or 12+ for the kernel module), x86_64 or arm64; if `curl` is missing: `apt-get install -y curl`. Run this as root (if you log in as another user, run `sudo -i` first). If Docker is missing, the installer sets it up.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/r-slashslash/AWG-Router/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bash
 ```
 
 The installer downloads the panel into `/opt/awg-router` and asks a few questions:
@@ -191,7 +195,7 @@ The rest is automatic: a password, the panel image, the certificate. The image i
 Run as root (in a root shell: `sudo` with the variable in front of it drops the variable):
 
 ```bash
-AWGR_SRC_URL=https://github.com/r-slashslash/AWG-Router/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
+AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
 ```
 
 Settings, clients and backups stay. A release archive of this project given this way is checked against the `.sha256` next to it (an archive from another address isn't). Releases before 1.25.0 update Docker Compose and buildx on the server to the latest versions from GitHub, which this project hasn't checked; the installer warns before such a rollback. What the earlier version doesn't know is written in the release notes of the version you leave, under "Going back". `awg-router update` without the variable brings the latest version back.
@@ -345,7 +349,7 @@ The panel effectively has root access to the server.
 - Private networks of the server (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` — for example the hosting's internal network) are reached from the server itself whatever the rules say, also with **Block**; rules with such networks don't apply.
 - A client's personal link and bot invitation give that client's config to whoever opens them: send them only to that person. **Renew** in the client window makes the old ones stop working.
 - A backup holds the private keys of the server and of all clients. Set a password for downloaded backups and for backups sent to Telegram.
-- Starting with 1.19.1, the images and the archive are built by GitHub Actions and carry a signed build attestation, and the images also have an SBOM (list of components). You can check a download with `gh attestation verify oci://ghcr.io/r-slashslash/awg-router:<version> -R r-slashslash/AWG-Router` (images) or `gh attestation verify awg-router.tar.gz -R r-slashslash/AWG-Router` (the archive).
+- Starting with 1.19.1, the images and the archive are built by GitHub Actions and carry a signed build attestation, and the images also have an SBOM (list of components). You can check a download with `gh attestation verify oci://ghcr.io/slobys/awg-ui:<version> -R slobys/awg-ui` (images) or `gh attestation verify awg-router.tar.gz -R slobys/awg-ui` (the archive).
 
 ## Limitations
 
@@ -382,22 +386,22 @@ They found problems, traced them down to the line of code and suggested solution
 
 <table>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>Compose package on Debian 13 <a href="https://github.com/r-slashslash/AWG-Router/issues/1">#1</a>, traffic per exit <a href="https://github.com/r-slashslash/AWG-Router/issues/2">#2</a>, Telegram through an exit <a href="https://github.com/r-slashslash/AWG-Router/issues/3">#3</a>, port 80 shared with a web server <a href="https://github.com/r-slashslash/AWG-Router/issues/4">#4</a>, client names in configs <a href="https://github.com/r-slashslash/AWG-Router/issues/7">#7</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>QR codes that scan reliably in AmneziaWG on Android <a href="https://github.com/r-slashslash/AWG-Router/issues/5">#5</a>, the panel domain in client configs <a href="https://github.com/r-slashslash/AWG-Router/issues/22">#22</a> <a href="https://github.com/r-slashslash/AWG-Router/pull/23">#23</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>exits with a domain name in Endpoint <a href="https://github.com/r-slashslash/AWG-Router/issues/6">#6</a>, ready images for Russia, China and Iran <a href="https://github.com/r-slashslash/AWG-Router/issues/8">#8</a>, SOCKS5 exit health <a href="https://github.com/r-slashslash/AWG-Router/issues/9">#9</a>, Telegram alerts that don't depend on the failing exit <a href="https://github.com/r-slashslash/AWG-Router/issues/10">#10</a>, release download through the GitHub API when github.com fails <a href="https://github.com/r-slashslash/AWG-Router/pull/13">#13</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Neborya"><img src="https://github.com/Neborya.png?size=128" width="72" alt=""><br><b>Neborya</b></a><br>🐛 💡<br><sub>Compose package on Debian 13 <a href="https://github.com/slobys/awg-ui/issues/1">#1</a>, traffic per exit <a href="https://github.com/slobys/awg-ui/issues/2">#2</a>, Telegram through an exit <a href="https://github.com/slobys/awg-ui/issues/3">#3</a>, port 80 shared with a web server <a href="https://github.com/slobys/awg-ui/issues/4">#4</a>, client names in configs <a href="https://github.com/slobys/awg-ui/issues/7">#7</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/koo-pub"><img src="https://github.com/koo-pub.png?size=128" width="72" alt=""><br><b>koo-pub</b></a><br>🐛 💻 🔍<br><sub>QR codes that scan reliably in AmneziaWG on Android <a href="https://github.com/slobys/awg-ui/issues/5">#5</a>, the panel domain in client configs <a href="https://github.com/slobys/awg-ui/issues/22">#22</a> <a href="https://github.com/slobys/awg-ui/pull/23">#23</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/LCF30"><img src="https://github.com/LCF30.png?size=128" width="72" alt=""><br><b>LCF30</b></a><br>🐛 💻 🔍<br><sub>exits with a domain name in Endpoint <a href="https://github.com/slobys/awg-ui/issues/6">#6</a>, ready images for Russia, China and Iran <a href="https://github.com/slobys/awg-ui/issues/8">#8</a>, SOCKS5 exit health <a href="https://github.com/slobys/awg-ui/issues/9">#9</a>, Telegram alerts that don't depend on the failing exit <a href="https://github.com/slobys/awg-ui/issues/10">#10</a>, release download through the GitHub API when github.com fails <a href="https://github.com/slobys/awg-ui/pull/13">#13</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>domain rules relayed inside the kernel <a href="https://github.com/r-slashslash/AWG-Router/pull/19">#19</a>, busy port check in the installer <a href="https://github.com/r-slashslash/AWG-Router/pull/17">#17</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>IPv6 exits and the panel address in the container mode <a href="https://github.com/r-slashslash/AWG-Router/issues/20">#20</a>, the kernel module engine <a href="https://github.com/r-slashslash/AWG-Router/issues/24">#24</a>, moving the server and uninstall <a href="https://github.com/r-slashslash/AWG-Router/issues/25">#25</a>, the subnet field <a href="https://github.com/r-slashslash/AWG-Router/issues/26">#26</a>, reinstalling over a host server <a href="https://github.com/r-slashslash/AWG-Router/issues/27">#27</a>, the day/night button <a href="https://github.com/r-slashslash/AWG-Router/issues/38">#38</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>Let's Encrypt validation through a web server on port 80 <a href="https://github.com/r-slashslash/AWG-Router/issues/21">#21</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/alexeyvolodin"><img src="https://github.com/alexeyvolodin.png?size=128" width="72" alt=""><br><b>alexeyvolodin</b></a><br>💻 🔍<br><sub>domain rules relayed inside the kernel <a href="https://github.com/slobys/awg-ui/pull/19">#19</a>, busy port check in the installer <a href="https://github.com/slobys/awg-ui/pull/17">#17</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/paris19891"><img src="https://github.com/paris19891.png?size=128" width="72" alt=""><br><b>paris19891</b></a><br>🐛 💡 🔍<br><sub>IPv6 exits and the panel address in the container mode <a href="https://github.com/slobys/awg-ui/issues/20">#20</a>, the kernel module engine <a href="https://github.com/slobys/awg-ui/issues/24">#24</a>, moving the server and uninstall <a href="https://github.com/slobys/awg-ui/issues/25">#25</a>, the subnet field <a href="https://github.com/slobys/awg-ui/issues/26">#26</a>, reinstalling over a host server <a href="https://github.com/slobys/awg-ui/issues/27">#27</a>, the day/night button <a href="https://github.com/slobys/awg-ui/issues/38">#38</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/xiaomiiraqly-alt"><img src="https://github.com/xiaomiiraqly-alt.png?size=128" width="72" alt=""><br><b>xiaomiiraqly-alt</b></a><br>🐛 🔍<br><sub>Let's Encrypt validation through a web server on port 80 <a href="https://github.com/slobys/awg-ui/issues/21">#21</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>several server addresses in client configs <a href="https://github.com/r-slashslash/AWG-Router/issues/37">#37</a>, the server name in the browser tab <a href="https://github.com/r-slashslash/AWG-Router/issues/38">#38</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>load balancing inside a rule <a href="https://github.com/r-slashslash/AWG-Router/issues/53">#53</a>, traffic by rule <a href="https://github.com/r-slashslash/AWG-Router/issues/54">#54</a></sub></td>
-<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>the Let's Encrypt certificate through Cloudflare DNS <a href="https://github.com/r-slashslash/AWG-Router/pull/51">#51</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/MacSergey"><img src="https://github.com/MacSergey.png?size=128" width="72" alt=""><br><b>MacSergey</b></a><br>💡<br><sub>several server addresses in client configs <a href="https://github.com/slobys/awg-ui/issues/37">#37</a>, the server name in the browser tab <a href="https://github.com/slobys/awg-ui/issues/38">#38</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/Alex4003"><img src="https://github.com/Alex4003.png?size=128" width="72" alt=""><br><b>Alex4003</b></a><br>💡<br><sub>load balancing inside a rule <a href="https://github.com/slobys/awg-ui/issues/53">#53</a>, traffic by rule <a href="https://github.com/slobys/awg-ui/issues/54">#54</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/zabit-z"><img src="https://github.com/zabit-z.png?size=128" width="72" alt=""><br><b>zabit-z</b></a><br>💡<br><sub>the Let's Encrypt certificate through Cloudflare DNS <a href="https://github.com/slobys/awg-ui/pull/51">#51</a></sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>why Docker Compose didn't install, in the installer's error <a href="https://github.com/r-slashslash/AWG-Router/issues/57">#57</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/damirqa-work"><img src="https://github.com/damirqa-work.png?size=128" width="72" alt=""><br><b>damirqa-work</b></a><br>🐛<br><sub>why Docker Compose didn't install, in the installer's error <a href="https://github.com/slobys/awg-ui/issues/57">#57</a></sub></td>
 </tr>
 </table>
 

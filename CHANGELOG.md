@@ -3,6 +3,14 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
+## 1.26.1 — 2026-12-22
+
+First test release of the [AWG UI fork](https://github.com/slobys/awg-ui), based on AWG Router 1.26.0.
+
+- Redesigned the panel with Apple-style navigation, light and dark themes and responsive layouts.
+- Switched one-line installation, update checks, release notes and container images to this repository.
+  To migrate an existing installation, back it up and run `AWGR_REPO=slobys/awg-ui awg-router update` once as root.
+
 ## 1.26.0 — 2026-12-04
 
 Fixes from the independent check of 1.25.0 (145 findings, the owner's decisions of 2026-12-03), six additions of the
