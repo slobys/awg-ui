@@ -7,7 +7,7 @@ import signal
 import threading
 import time
 
-from . import api, config
+from . import api, config, split
 from .api.backup import backup_loop
 from .api.telegram import bot
 from .panel import app, engine, panel_url, tls, updates, write_status
@@ -24,6 +24,7 @@ def run():
     engine.start()
     if not config.DRY_RUN:
         updates.start(engine.stop_ev)
+        threading.Thread(target=split.refresh_loop, args=(engine.stop_ev,), name="cn-prefixes", daemon=True).start()
         threading.Thread(target=backup_loop, name="backup", daemon=True).start()
     bot.start()
     if tls.enabled:

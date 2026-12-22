@@ -140,6 +140,7 @@ function render() {
   if (ERR) { $("#main").innerHTML = `<div class="panel empty"><p>${esc(ERR)}</p></div>`; return; }
   if (!D) { $("#main").innerHTML = `<p class="muted">${esc(t("probe.checking"))}</p>`; return; }
   const cfg = D.config;
+  const large = cfg && (cfg.conf.length > 2953 || new TextEncoder().encode(cfg.conf).length > 2953);
   $("#main").innerHTML = `
     <section class="section">
       <h1 class="share-title">${esc(t("share.title"))}</h1>
@@ -149,11 +150,11 @@ function render() {
       <div class="section-head"><h2>${esc(t("share.conn"))}</h2></div>
       <div class="panel panel-pad">
         ${cfg ? `
-        <ol class="share-steps"><li>${esc(t("share.step1"))}</li><li>${esc(t("share.step2"))}</li></ol>
-        <div class="connect">
-          <div class="qr-box">${qrImage(cfg.conf)}</div>
+        <ol class="share-steps"><li>${esc(t("share.step1"))}</li><li>${esc(t(large ? "split.file_hint" : "share.step2"))}</li></ol>
+        <div class="connect${large ? " split-file" : ""}">
+          ${large ? "" : `<div class="qr-box">${qrImage(cfg.conf)}</div>`}
           <div class="connect-actions">
-            <button class="btn" id="s-dl">${esc(t("cl.download"))}</button>
+            ${profileDownloads(cfg, "s", large)}
             <button class="btn" id="s-link">${esc(t("cl.copy_link"))}</button>
             <button class="btn ghost" id="s-copy">${esc(t("cl.copy_conf"))}</button>
             <details class="small"><summary>${esc(t("cl.show_conf"))}</summary><pre class="code" dir="ltr">${esc(cfg.conf)}</pre></details>
@@ -162,7 +163,7 @@ function render() {
       </div>
     </section>`;
   if (cfg) {
-    $("#s-dl").onclick = () => download(cfg.filename, cfg.conf);
+    bindProfileDownloads(cfg, "s", $("#main"));
     $("#s-link").onclick = () => copyText(cfg.link);
     $("#s-copy").onclick = () => copyText(cfg.conf);
   }
@@ -170,11 +171,20 @@ function render() {
 
 async function load(first) {
   try {
-    const r = await fetch("/s/api/" + encodeURIComponent(TOKEN), { cache: "no-store" });
+    const statusOnly = !first && !!D?.config;
+    const r = await fetch("/s/api/" + encodeURIComponent(TOKEN), {
+      cache: "no-store", headers: statusOnly ? { "X-Status-Only": "1" } : {}
+    });
     if (r.status === 404) { ERR = t("share.gone"); D = null; render(); return; }
     if (!r.ok) throw new Error("HTTP " + r.status);
-    D = await r.json(); ERR = null;
-    if (first || !$("#share-status")) render(); else $("#share-status").innerHTML = statusHtml();
+    const next = await r.json();
+    if (statusOnly && next.has_config) {
+      if (next.split_tag !== D?.split_tag) return load(true);
+      next.config = D.config;
+    }
+    const changed = !!next.config !== !!D?.config;
+    D = next; ERR = null;
+    if (first || changed || !$("#share-status")) render(); else $("#share-status").innerHTML = statusHtml();
   } catch (e) {
     if (first) { ERR = t("panel.offline", { e: e.message }); render(); }
   }

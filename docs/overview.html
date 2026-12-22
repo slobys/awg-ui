@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/overview.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>概览与日志 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html" aria-current="page">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="overview">
+        <p class="group">日常管理</p><h1>概览与日志</h1>
+<p>每天打开面板，先看「概览」上的服务状态和在线客户端，再看流量出口。设备突然离线时，按发生时间对照日志。</p>
+<p><img src="assets/overview.png" alt="概览演示，顶部显示在线人数、流量、CPU 和内存，下方是流量出口与全局规则" /></p>
+<h2 id="判断服务状态">判断服务状态</h2>
+<ul>
+<li><strong>运行中</strong> 表示面板已在工作。某个出口仍可能不可用，要单独查看它的状态。</li>
+<li><strong>正在启动、重启、更新或切换引擎</strong> 时先等任务完成。期间可能短暂断开，避免重复点击。</li>
+<li><strong>错误或服务器不可用</strong> 时，展开提示看原因。先确认 AWG 服务和日志，再决定是否在「服务器」里重启。</li>
+</ul>
+<h2 id="看懂流量和负载">看懂流量和负载</h2>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>怎么看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在线客户端</td>
+<td>左侧为当前在线数量，右侧为客户端总数。点「客户端」查具体设备的最近活动</td>
+</tr>
+<tr>
+<td>本月流量</td>
+<td>当月经服务器收发的流量。设备本地分流的访问不会算入</td>
+</tr>
+<tr>
+<td>侧栏的流量</td>
+<td>累计流量，删除客户端后仍保留历史总数</td>
+</tr>
+<tr>
+<td>CPU、内存</td>
+<td>持续偏高时，对照在线数量、客户端速度和服务器引擎判断是否需要限速</td>
+</tr>
+</tbody>
+</table>
+<h2 id="检查出口和全局规则">检查出口和全局规则</h2>
+<p>「流量出口」展示每条线路的状态、用量和把它作为默认线路的设备数量。点 <strong>检查</strong> 测试可用性。数字为 0 仍可能有流量，例如某个网站单独指定了这条出口。</p>
+<p>「全局规则」按匹配顺序展示。点 <strong>编辑</strong> 可进入<a href="routing.html">路由设置</a>。只有一台服务器且没有特殊需求时，保留默认「直连」就可以。</p>
+<h2 id="从日志定位问题">从日志定位问题</h2>
+<ol>
+<li>记下连接失败的时间、设备名和预期出口。</li>
+<li>查看「日志」里相邻的服务器重启、出口掉线、流量达限或 DNS 错误。</li>
+<li>需要更完整的输出时，在服务器运行 <code>awg-router logs</code>，重新进行一次失败的操作，再按 Ctrl+C 结束查看。</li>
+</ol>
+<p>面板右上角可切换语言和明暗主题。管理多台服务器时，在 <strong>系统 → 设置 → 服务器名称</strong> 填入便于识别的名字，浏览器标签页会显示该名称。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="quick-start.html"><small>← 上一页</small>连接第一台设备</a>
+<a rel="next" href="clients.html"><small>下一页 →</small>客户端与限额</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#判断服务状态">判断服务状态</a>
+<a href="#看懂流量和负载">看懂流量和负载</a>
+<a href="#检查出口和全局规则">检查出口和全局规则</a>
+<a href="#从日志定位问题">从日志定位问题</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

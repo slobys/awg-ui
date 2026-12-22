@@ -5,7 +5,7 @@ import ipaddress
 import re
 import socket
 
-from .. import (awgconf, checks, countries, domains, lists)
+from .. import (awgconf, checks, countries, domains, lists, split)
 from ..checks import bad
 from ..i18n import Msg
 from ..panel import (app, engine, store)
@@ -87,7 +87,17 @@ def keep_quota_marks(old_rules, rules: list[dict]) -> None:
 @app.post("/api/trace")
 def trace(req):
     body = req.json()
-    return trace_target(body.get("client") or None, str(body.get("ip", "")).strip())
+    client = body.get("client") or None
+    if client is not None and not isinstance(client, str):
+        bad("err.bad_client_key")
+    result = trace_target(client, str(body.get("ip", "")).strip())
+    if body.get("device") is True:
+        st = store.snapshot()
+        if not client or client in st.get("keys", {}):
+            mode, nets, _ = engine.srv.device_routes(st, client)
+            result["via_tunnel"] = split.contains(nets, result["ip"])
+            result["split_mode"] = mode
+    return result
 
 
 def trace_target(client: str | None, ip: str) -> dict:

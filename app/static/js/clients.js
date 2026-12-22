@@ -279,15 +279,24 @@ const QR_TARGET_CSS_PX = 300, QR_MIN_MODULE_PX = 3, QR_QUIET_MODULES = 4, QR_QUI
   QR_DARK_PAD_CSS_PX = 64;
 const qrCodes = new WeakMap();
 let qrSeq = 0, qrLayoutWidth = 0;
+function qrModel(text, frame = false) {
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  // Версия 24-L вмещает 1144 байта. Все кадры, включая последний, одного размера.
+  for (const lvl of frame ? ["L"] : ["M", "L"]) {
+    try {
+      const qr = qrcode(frame ? 24 : 0, lvl);
+      qr.addData(text, "Byte");
+      qr.make();
+      return qr;
+    } catch { /* при переполнении пробуем следующий уровень */ }
+  }
+  return null;
+}
 function qrImage(text) {
   // файл библиотеки не загрузился (связь, блокировщик): окно без QR, но со «Скачать» и «Скопировать» — иначе вместо окна
   // клиента (и «Установить на телефон», и 2FA) была ошибка, и конфиг было не отдать ни одним способом (Л9.12)
   if (typeof qrcode === "undefined") return "";
-  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
-  let qr = null;
-  for (const lvl of ["M", "L"]) {
-    try { qr = qrcode(0, lvl); qr.addData(text, "Byte"); qr.make(); break; } catch { qr = null; }
-  }
+  const qr = qrModel(text);
   if (!qr) return `<p class="muted small">${esc(t("cl.qr_too_big"))}</p>`;
   const id = `qr-${++qrSeq}`;
   requestAnimationFrame(() => {
@@ -374,6 +383,101 @@ function appDownloads() {
     </div></details>`;
 }
 
+// Формат AmneziaVPN 5.1.1.10: qrCodeUtils::generateQrCodeImageSeries и
+// ImportController::parseQrCodeChunk. Сохраняем весь qCompress-пакет из vpn://.
+// QDataStream: magic (int16), число и номер кадров (uint8), длина QByteArray (uint32).
+function amneziaQrFrames(link) {
+  if (!link?.startsWith("vpn://")) return [];
+  let packed;
+  try { packed = atob(link.slice(6).replace(/-/g, "+").replace(/_/g, "/")); }
+  catch { return []; }
+  const size = 850, count = Math.ceil(packed.length / size);
+  if (count > 255) return [];
+  return Array.from({ length: count }, (_, index) => {
+    const chunk = packed.slice(index * size, (index + 1) * size);
+    const header = String.fromCharCode(0x07, 0xc0, count, index, 0, 0, chunk.length >> 8, chunk.length & 255);
+    return btoa(header + chunk).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  });
+}
+
+// Личная ссылка доступна только при HTTPS. Для SSH передаём данные прямо
+// в приложение, без внешней ссылки и без изменения маршрутов клиента.
+function bindSplitQr(container, frames, share) {
+  const scan = $(".profile-scan", container);
+  if (!scan) return null;
+  const img = document.createElement("img");
+  img.className = "qr";
+  $(".qr-box", scan).append(img);
+  const controls = $(".qr-controls", scan), counter = $(".qr-position", scan);
+  const play = $(".qr-play", scan), change = $(".qr-switch", scan);
+  let direct = !share, index = 0, timer = 0;
+  const pause = () => {
+    clearTimeout(timer);
+    timer = 0;
+    play.textContent = t("split.play");
+  };
+  const render = () => {
+    const qr = qrModel(direct ? frames[index] : share, direct);
+    if (!qr) {
+      pause();
+      scan.textContent = t("cl.qr_too_big");
+      return;
+    }
+    qrCodes.set(img, qr);
+    counter.textContent = `${index + 1} / ${frames.length}`;
+    drawQr(img);
+  };
+  const show = () => {
+    pause();
+    const series = direct && frames.length > 1;
+    const title = t("split.app_qr", { app: "AmneziaVPN" });
+    img.alt = direct ? title : t("cl.share");
+    $("strong", scan).textContent = img.alt;
+    $("p", scan).textContent = t(direct ? (series ? "split.sequence" : "setup.private") : "split.camera");
+    controls.hidden = counter.hidden = !series;
+    change.hidden = !(share && frames.length);
+    change.textContent = direct ? t("split.download_qr") : title;
+    render();
+  };
+  const advance = step => {
+    index = (index + step + frames.length) % frames.length;
+    render();
+  };
+  const tick = () => {
+    if (!scan.isConnected || document.hidden || !$("#modal").open || $("#modal2").open || !scan.getClientRects().length) {
+      pause();
+      return;
+    }
+    timer = setTimeout(tick, 400);
+    advance(1);
+  };
+  play.onclick = () => {
+    if (timer) { pause(); return; }
+    scan.scrollIntoView({ block: "nearest" });
+    play.textContent = t("split.pause");
+    timer = setTimeout(tick, 400);
+  };
+  $(".qr-prev", scan).onclick = () => { pause(); advance(-1); };
+  $(".qr-next", scan).onclick = () => { pause(); advance(1); };
+  change.onclick = () => { direct = !direct; show(); };
+  show();
+  return pause;
+}
+
+function splitQrControls() {
+  const arrow = (key, label, path) => `<button type="button" class="btn qr-${key}" aria-label="${esc(label)}">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+  return `<div class="profile-scan first-method">
+    <div class="qr-heading"><strong></strong><span dir="ltr" class="qr-position small muted"></span></div>
+    <div class="qr-box"></div>
+    <div class="qr-controls" dir="ltr">
+      ${arrow("prev", t("split.prev"), "M15 5l-7 7 7 7")}<button type="button" dir="auto" class="btn qr-play"></button>${arrow("next", t("split.next"), "M9 5l7 7-7 7")}
+    </div>
+    <p></p>
+    <button type="button" class="btn ghost sm qr-switch"></button>
+  </div>`;
+}
+
 function editClient(pk, section = null) {
   const c = S.clients.find((x) => x.public_key === pk);
   if (!c) return;
@@ -400,8 +504,9 @@ function editClient(pk, section = null) {
       <button type="button" data-v="route">${esc(t("cl.v_route"))}</button>
       <button type="button" data-v="manage">${esc(t("cl.v_manage"))}</button>
     </div>
-    <div id="c-pane-connect" class="c-pane">${connect}</div>
+    <div id="c-pane-connect" class="c-pane">${c.has_config ? '<div data-split-card></div>' : ""}${connect}</div>
     <div id="c-pane-route" class="c-pane">
+      ${c.has_config ? '<div data-split-card></div>' : ""}
       <label class="field"><span>${esc(t("cl.default_exit"))}</span>
         <select id="c-out">${outOptions(draft.outbound, { inherit: t("out.inherit_now", { exit: exitName(S.routing.default) }) })}</select>
         <span class="hint">${esc(t("cl.default_exit_hint"))}</span><span class="hint" id="c-out-bind">${bindHintHtml(draft.outbound)}</span>
@@ -497,8 +602,12 @@ function editClient(pk, section = null) {
       save({ preset: sel.value });
     };
   };
+  let configRequest = 0, pauseQr = null;
+  $("#modal").addEventListener("close", () => { configRequest++; pauseQr?.(); }, { once: true });
   const loadConnect = async () => {
-    const box = $("#c-conn");
+    pauseQr?.();
+    pauseQr = null;
+    const box = $("#c-conn"), request = ++configRequest;
     if (!c.has_config) {
       box.innerHTML = `<div class="notice">${esc(t("cl.no_config"))}</div>`;
       return;
@@ -506,16 +615,23 @@ function editClient(pk, section = null) {
     box.innerHTML = `<p class="muted">${esc(t("probe.checking"))}</p>`;
     try {
       const cfg = await api("GET", `users/${encodeURIComponent(pk)}/config`);
-      if (!box.isConnected) return;
+      if (!box.isConnected || request !== configRequest) return;
+      // Предел для одного QR версии 40-L — 2953 байта. Конфигурацию не обрезаем.
+      const large = cfg.conf.length > 2953 || new TextEncoder().encode(cfg.conf).length > 2953;
+      const share = large && S.panel?.access !== "ssh" && c.share_url;
+      const frames = large ? amneziaQrFrames(cfg.link) : [];
+      const scan = large && typeof qrcode !== "undefined" && (share || frames.length > 0);
+      const qr = large ? "" : qrImage(cfg.conf);
       box.innerHTML = `
         ${cfg.warn_host ? `<div class="notice warn">${esc(t("cl.warn_host"))}</div>` : ""}
-        <div class="connect${first ? " first-connect" : ""}">
-          <div class="qr-box">${qrImage(cfg.conf)}</div>
+        <div class="connect${first ? " first-connect" : ""}${large ? " split-file" : ""}">
+          ${scan ? splitQrControls() : qr ? `<div class="qr-box">${qr}</div>` : ""}
           <div class="connect-actions">
-            ${first ? `<div class="first-method first-scan"><strong>${esc(t("setup.other"))}</strong><p>${esc(t("setup.other_hint"))}</p></div>
+            ${large ? `<div class="first-method first-local"><strong>${esc(t("split.file"))}</strong><p>${esc(t("share.step1"))} ${esc(t(scan ? "split.import" : "split.file_hint"))}</p></div>`
+              : first ? `<div class="first-method first-scan"><strong>${esc(t("setup.other"))}</strong><p>${esc(t("setup.other_hint"))}</p></div>
               <div class="first-method first-local"><strong>${esc(t("setup.same"))}</strong><p>${esc(t("setup.same_hint"))}</p></div>`
               : `<p class="small muted" style="margin-top:0">${esc(t("cl.qr_hint"))}</p>`}
-            <button class="btn${first ? " primary" : ""}" id="c-dl">${esc(t("cl.download"))}</button>
+            ${profileDownloads(cfg, "c", first || large)}
             <button class="btn" id="c-link">${esc(t("cl.copy_link"))}</button>
             <button class="btn ghost" id="c-copy">${esc(t("cl.copy_conf"))}</button>
             <details class="small"><summary>${esc(t("cl.show_conf"))}</summary><pre class="code" dir="ltr">${esc(cfg.conf)}</pre></details>
@@ -523,14 +639,28 @@ function editClient(pk, section = null) {
         </div>
         ${first ? `<p class="small muted">${esc(t("setup.private"))}</p><p id="first-trouble" class="small muted">${esc(t("setup.trouble"))}</p>` : ""}`;
       if (first) updateConnectionStatus();
-      $("#c-dl", box).onclick = () => download(cfg.filename, cfg.conf);
+      bindProfileDownloads(cfg, "c", box);
+      if (scan) pauseQr = bindSplitQr(box, frames, share);
       $("#c-link", box).onclick = () => copyText(cfg.link);
       $("#c-copy", box).onclick = () => copyText(cfg.conf);
-    } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    } catch (e) {
+      if (request === configRequest) box.innerHTML = `<p class="err">${esc(e.message)}</p>`;
+    }
   };
+  const drawSplit = () => {
+    $$("#modal [data-split-card]").forEach((box) => {
+      box.innerHTML = splitCard(c);
+      $("[data-edit-split]", box).onclick = () => editSplit(c, () => {
+        drawSplit();
+        if ($("#c-pane-connect").dataset.loaded) loadConnect();
+      });
+    });
+  };
+  drawSplit();
   const showView = () => {
     $$("#c-view button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === view));
     $$(".c-pane").forEach((el) => el.hidden = el.id !== "c-pane-" + view);
+    if (view !== "connect") pauseQr?.();
     $("#c-save").hidden = view === "connect";
     $("#c-delete").hidden = first && view === "connect";
     if (view === "connect" && !$("#c-pane-connect").dataset.loaded) {

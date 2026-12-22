@@ -14,7 +14,7 @@ import secrets
 import subprocess
 import time
 
-from . import awgserver, config, cps, dnsaddr, dohttp, hostnet, srcaddr, system
+from . import awgserver, config, cps, dnsaddr, dohttp, hostnet, split, srcaddr, system
 from .awgserver import ServerConf
 from .i18n import Msg, MsgError
 
@@ -472,10 +472,25 @@ class ServerManager:
                 st.get("limits", {}).pop(pk, None)
                 st.get("cps", {}).pop(pk, None)
                 st.get("chost", {}).pop(pk, None)
+                st.get("client_splits", {}).pop(pk, None)
                 st.get("await_first", {}).pop(pk, None)
                 st["shares"] = {k: v for k, v in st.get("shares", {}).items() if v.get("pk") != pk}
             self.e.store.mutate(forget)
             self.e.event("info", Msg("ev.user_deleted", name=name))
+
+    def device_routes(self, st: dict, pk: str | None, sc: ServerConf | None = None):
+        """Use the same gateway and endpoint for route checks and profile exports."""
+        gateway = self._dns_live()
+        if not gateway and sc is None and self.e.target and self.e.target.exists:
+            try:
+                sc, _ = self.load(self.e.target, names=False)
+            except (UserError, awgserver.ServerConfError, OSError):
+                pass  # preview without an internal gateway if no config can be read
+        if not gateway and sc is not None:
+            gateway = panel_dns_addr(sc)
+        rule = split.policy(st, pk)
+        nets, routes = split.routes(rule, gateway, self.client_host(st, pk))
+        return rule["mode"], nets, routes
 
     def client_config(self, pk: str) -> dict:
         # Без блокировки движка: файлы сервера только читаются, а пишутся целиком (os.replace), поэтому
@@ -491,6 +506,7 @@ class ServerManager:
         if not priv:
             raise UserError(Msg("usr.no_key"))
         prof = self.profile(st, sc, pk)
+        mode, _, prof.routes = self.device_routes(st, pk, sc)
         override = cps.for_client(st.get("cps", {}).get(pk))      # свои I1–I5 клиента
         conf = awgserver.client_conf(sc, prof, p, priv, override)
         name = self._name(rows, pk) or p.ip
@@ -498,6 +514,7 @@ class ServerManager:
         # имени клиента, ни адреса сервера (его приложение и так показывает; issue #7). В .conf и QR названия
         # нет вовсе: приложения AmneziaWG берут его из имени файла или спрашивают. name — только для панели.
         return {"name": name, "conf": conf, "filename": conf_filename(pk),
+                "split_mode": mode,
                 "link": awgserver.vpn_link(sc, prof, p, priv, conf, conf_label(pk), override),
                 "warn_host": not self.client_host(st, pk)}
 

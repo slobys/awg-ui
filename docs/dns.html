@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/dns.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS 与域名解析 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html" aria-current="page">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="dns">
+        <p class="group">服务器与系统</p><h1>DNS 与域名解析</h1>
+<p>DNS 把网站名称解析为 IP 地址。设备已连接、IP 能访问但域名打不开时，先检查这里。如果当前访问正常，首次连接无需修改这些设置。</p>
+<h2 id="选择在哪里解析">选择在哪里解析</h2>
+<ul>
+<li><strong>客户端自行查询</strong> 是默认方式。「服务器 → DNS」中配置的 DNS 服务器地址会写入新导出的配置。</li>
+<li><strong>服务器上的 DNS</strong> 将经过隧道的普通 DNS 查询交给 AWG 服务器转发。多台服务器级联时，可以让查询跟随设备的出口，减少网站返回不合适的地区节点的情况。</li>
+</ul>
+<p>本地分流、浏览器自带的安全 DNS 或应用自建的加密解析通道可能采用其他路径。服务器只能处理实际送到它的查询。</p>
+<h2 id="开启服务器上的-dns">开启服务器上的 DNS</h2>
+<ol>
+<li>进入 <strong>服务器 → DNS</strong>。在「DNS 服务器」中填写上游，例如 <code>1.1.1.1, 8.8.8.8</code>。</li>
+<li>打开「服务器上的 DNS」，选择「DNS 查询加密」。先试 DoH，确认上游支持后保存。</li>
+<li>在已连接的设备打开一个未访问过的网站。检查「概览」日志有没有上游查询失败。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>上游连接</th>
+<th>适用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DoH</td>
+<td>HTTPS，通常 TCP 443</td>
+<td>支持 HTTPS 查询的解析服务</td>
+</tr>
+<tr>
+<td>DoT</td>
+<td>TLS，通常 TCP 853</td>
+<td>上游支持，相关出口允许连接</td>
+</tr>
+<tr>
+<td>不加密</td>
+<td>普通 DNS，通常端口 53</td>
+<td>已明确接受明文查询的场景</td>
+</tr>
+</tbody>
+</table>
+<p>加密查询失败时不会自动降级到明文。启用后，服务器可以处理来自旧配置的隧道内普通 DNS 查询。<strong>关闭后</strong>，请为启用期间导出的设备重新生成配置，否则它们可能仍在请求已关闭的隧道 DNS 地址。</p>
+<h2 id="给网站指定专用-dns">给网站指定专用 DNS</h2>
+<p>在 <strong>路由 → 编辑域名规则 → 这些网站的专用 DNS</strong> 中填写一到两个解析服务。可填普通 IPv4，或使用 <code>https://</code>、<code>h3://</code>、<code>tls://</code> 对应的服务地址。仅使用 HTTP/3 的服务依赖 UDP，可以另填一个 HTTPS 地址作为备用。</p>
+<p>开启「域名规则只针对此 DNS 应答中的地址」前，先确认相关设备确实通过面板 DNS 查询。设备另用浏览器加密 DNS 时，面板可能没有收到相应查询。</p>
+<h2 id="已连接但解析失败">已连接但解析失败</h2>
+<ul>
+<li>检查主出口和备用线路是否能访问上游，特别是自建解析服务的访问限制。</li>
+<li>服务器 DNS 开启时，如果 Android 的「私人 DNS」固定了服务商名称，先切回「自动」测试。服务器对经隧道的 853 端口查询有限制。</li>
+<li>主机模式下如自行管理 nftables，检查是否允许 AWG 客户端接口访问服务器的 TCP 和 UDP 53。无需向公网开放解析服务。</li>
+<li>服务器 DNS 对 IPv6 地址查询可能返回无记录。当前隧道仅转发 IPv4。</li>
+</ul>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="server.html"><small>← 上一页</small>服务器与内核模块</a>
+<a rel="next" href="system.html"><small>下一页 →</small>面板与登录安全</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#选择在哪里解析">选择在哪里解析</a>
+<a href="#开启服务器上的-dns">开启服务器上的 DNS</a>
+<a href="#给网站指定专用-dns">给网站指定专用 DNS</a>
+<a href="#已连接但解析失败">已连接但解析失败</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

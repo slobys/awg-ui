@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/maintenance.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新、备份与迁移 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html" aria-current="page">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="maintenance">
+        <p class="group">维护与排查</p><h1>更新、备份与迁移</h1>
+<p>升级、迁移或调整服务器参数前，先把当前备份保存到服务器以外的位置。保留 SSH 登录方式，便于更新期间检查进度。</p>
+<h2 id="下载备份">下载备份</h2>
+<ol>
+<li>进入 <strong>系统 → 备份 → 下载备份</strong>。</li>
+<li>设置备份密码并单独保存。文件内可能包含设备私钥、出口凭据和服务器配置。</li>
+<li>确认文件已下载，记录当前版本、服务器模式、地址、端口和子网。需要定时发送时见 <a href="telegram.html">Telegram 备份</a>。</li>
+</ol>
+<h2 id="在线更新">在线更新</h2>
+<p>在 <strong>系统</strong> 中点 <strong>检查更新</strong>。出现新版本时，阅读版本说明并点 <strong>更新</strong>。按提示确认后，进度和错误可在「更新日志」中查看。等待面板恢复后刷新，查看版本号、设备数量和出口状态，再从一台设备测试连接。</p>
+<p>也可通过 SSH 以 root 执行下列命令，与面板更新二选一。</p>
+<pre><code class="language-bash">awg-router update
+</code></pre>
+<p>本项目从 <a href="https://github.com/slobys/awg-ui/releases/latest">slobys/awg-ui 的正式发布</a>获取更新。仅在开发分支完成的功能不会随正式版安装。旧安装如仍指向上游仓库，可在备份后指定本项目更新。</p>
+<pre><code class="language-bash">AWGR_REPO=slobys/awg-ui awg-router update
+</code></pre>
+<h2 id="恢复到当前服务器">恢复到当前服务器</h2>
+<p>进入 <strong>系统 → 备份 → 从文件恢复</strong>，选择文件，输入加密时设置的密码。核对创建时间、来源服务器和恢复范围。确认后当前设置、出口、规则和限额会被备份内容替换。</p>
+<p>如果备份含服务器配置且模式兼容，可按提示选择是否一并恢复。恢复服务器会短暂重启服务，完成后检查客户端列表与出口状态。</p>
+<h2 id="迁移到新服务器">迁移到新服务器</h2>
+<ol>
+<li>在新服务器<a href="installation.html">安装 AWG</a>，尽量选择与旧服务器相同的模式和兼容子网。</li>
+<li>先在新面板填写正确的入站、出站和面板地址、服务器名称，设置证书，并放行相应端口。这些本机地址和名称会保留新机的值。</li>
+<li>导入旧备份。容器和主机模式不同的情况下只能恢复面板设置，不能直接套用对方的服务器配置。</li>
+<li>核对 DNS、分流、规则、出口和设备密钥。客户端连接地址或相关参数变化时，重新分发配置。</li>
+<li>选一台设备确认连接和实际出口，再迁移其他设备。新环境验证前保留旧服务器及离线备份。</li>
+</ol>
+<h2 id="回退和卸载">回退和卸载</h2>
+<p>回退前先核对目标版本是否兼容当前配置。把 <code>vX.Y.Z</code> 改成实际发布标签，在 root shell 中执行。指定的本仓库发布归档会按旁边的 <code>.sha256</code> 校验。避免回退至 1.25.0 以前的旧安装器。</p>
+<pre><code class="language-bash">AWGR_SRC_URL=https://github.com/slobys/awg-ui/releases/download/vX.Y.Z/awg-router.tar.gz awg-router update
+</code></pre>
+<p>确认备份可用后才运行 <code>awg-router uninstall</code>。卸载会移除面板及路由规则，按提示选择是否保留面板安装的 AWG 服务。需要继续连接的设备应保留其服务和密钥。</p>
+<h2 id="常用维护命令">常用维护命令</h2>
+<table>
+<thead>
+<tr>
+<th>在服务器上执行</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>awg-router info</code></td>
+<td>找回入口和登录信息</td>
+</tr>
+<tr>
+<td><code>awg-router logs</code></td>
+<td>持续查看日志，Ctrl+C 退出</td>
+</tr>
+<tr>
+<td><code>awg-router restart</code></td>
+<td>重启面板</td>
+</tr>
+<tr>
+<td><code>awg-router password</code></td>
+<td>生成新的面板密码</td>
+</tr>
+<tr>
+<td><code>awg-router 2fa-off</code></td>
+<td>丢失验证器时关闭动态代码验证</td>
+</tr>
+<tr>
+<td><code>awg-router reconfigure</code></td>
+<td>重选管理模式或访问方式</td>
+</tr>
+<tr>
+<td><code>awg-router install-kernel</code></td>
+<td>尝试安装 AmneziaWG 内核模块</td>
+</tr>
+</tbody>
+</table>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="telegram.html"><small>← 上一页</small>Telegram 通知与管理</a>
+<a rel="next" href="faq.html"><small>下一页 →</small>常见问题</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#下载备份">下载备份</a>
+<a href="#在线更新">在线更新</a>
+<a href="#恢复到当前服务器">恢复到当前服务器</a>
+<a href="#迁移到新服务器">迁移到新服务器</a>
+<a href="#回退和卸载">回退和卸载</a>
+<a href="#常用维护命令">常用维护命令</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

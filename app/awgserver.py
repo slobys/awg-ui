@@ -453,6 +453,7 @@ class ClientProfile:
     dns: list[str]
     mtu: int = 1376
     keepalive: str = "25"
+    routes: tuple[str, ...] = ("0.0.0.0/0", "::/0")
 
 
 LINE_BREAKS = ("\n", "\r", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
@@ -464,7 +465,7 @@ def _one_line(prof: ClientProfile, peer: Peer, priv: str, params: dict[str, str]
     wg-quick выполняют PostUp от root на устройстве клиента. Такой конфиг не выдаём."""
     if len(prof.host.splitlines()) > 1 or prof.host.endswith(LINE_BREAKS):
         raise ServerConfError(Msg("srv.bad_host"))
-    vals = [priv, prof.server_pub, peer.psk, peer.allowed_ips, prof.keepalive, *prof.dns, *params.values()]
+    vals = [priv, prof.server_pub, peer.psk, peer.allowed_ips, prof.keepalive, *prof.dns, *prof.routes, *params.values()]
     # не только \n и \r: str.splitlines (и программы, что разбирают конфиг так же) делят и по \v, \f, \x1c–\x1e,
     # \x85, U+2028, U+2029 — такой знак в I1 из резервной копии дал бы клиентам лишние строки конфига
     if any(isinstance(v, str) and any(c in v for c in LINE_BREAKS) for v in vals):
@@ -489,8 +490,10 @@ def client_conf(sc: ServerConf, prof: ClientProfile, peer: Peer, priv: str,
     if peer.psk:
         lines.append(f"PresharedKey = {peer.psk}")
     host = f"[{prof.host}]" if ":" in prof.host else prof.host
-    lines += ["AllowedIPs = 0.0.0.0/0, ::/0", f"Endpoint = {host}:{prof.port}",
-              f"PersistentKeepalive = {prof.keepalive}", ""]
+    # AmneziaVPN's native .conf importer stores one value per key. All routes
+    # must be on one line. Only the explicit Linux download wraps this field.
+    lines.append("AllowedIPs = " + ", ".join(prof.routes))
+    lines += [f"Endpoint = {host}:{prof.port}", f"PersistentKeepalive = {prof.keepalive}", ""]
     return "\n".join(lines)
 
 
@@ -508,7 +511,7 @@ def vpn_link(sc: ServerConf, prof: ClientProfile, peer: Peer, priv: str, conf: s
         "config": conf, "hostName": prof.host, "port": prof.port, "client_ip": peer.ip,
         "client_priv_key": priv, "client_pub_key": peer.public_key,
         "server_pub_key": prof.server_pub, "psk_key": peer.psk, "clientId": peer.public_key,
-        "allowed_ips": ["0.0.0.0/0", "::/0"], "persistent_keep_alive": prof.keepalive,
+        "allowed_ips": list(prof.routes), "persistent_keep_alive": prof.keepalive,
         "mtu": str(prof.mtu), **params,
     }
     awg = {"port": str(prof.port), "transport_proto": "udp",
@@ -525,7 +528,7 @@ def vpn_link(sc: ServerConf, prof: ClientProfile, peer: Peer, priv: str, conf: s
         if len(prof.dns) > 1:
             doc["dns2"] = prof.dns[1]
     raw = json.dumps(doc, ensure_ascii=False, indent=4).encode()
-    packed = struct.pack(">I", len(raw)) + zlib.compress(raw, 8)  # как qCompress
+    packed = struct.pack(">I", len(raw)) + zlib.compress(raw, 3 if len(raw) > 65536 else 8)  # как qCompress
     return "vpn://" + base64.urlsafe_b64encode(packed).decode().rstrip("=")
 
 

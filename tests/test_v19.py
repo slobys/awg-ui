@@ -282,8 +282,15 @@ class BotTest(unittest.TestCase):
         self.assertEqual(L["quota"], 15 * tgbot.GB)
         self.assertIn("15 GB", self.tg.last("answerCallbackQuery")["text"])
 
+    def test_add_client_sends_large_smart_file(self):
+        self.run_updates(msg("/add Smart phone"))
+        self.assertIn("sendDocument", self.tg.methods())
+        self.assertNotIn("sendPhoto", self.tg.methods())
+        self.assertFalse(any("vpn://" in t for t in self.tg.texts()))
+
     def test_add_client_sends_qr_and_file(self):
-        self.run_updates(msg("/add Telegram friend"))
+        with mock.patch("app.split.policy", return_value={"mode": "full"}):
+            self.run_updates(msg("/add Telegram friend"))
         self.assertIn("sendPhoto", self.tg.methods())
         self.assertIn("sendDocument", self.tg.methods())
         self.assertTrue(any("vpn://" in t for t in self.tg.texts()))

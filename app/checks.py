@@ -16,7 +16,7 @@ import copy
 import math
 import re
 
-from . import awgconf, config, cps, dnsaddr, dohttp, domains, limits, lists, notify, shaping, srcaddr, users
+from . import awgconf, config, cps, dnsaddr, dohttp, domains, limits, lists, notify, shaping, split, srcaddr, users
 from .i18n import Msg, MsgError
 from .store import ID_RE, Store, new_id
 from .web import HTTPError
@@ -112,6 +112,13 @@ def rate(v) -> float | None:
 def rates(body: dict, prefix: str = "rate_") -> dict:
     """{rate_down, rate_up} из тела запроса — только те, что в нём есть."""
     return {k: rate(body[prefix + k[5:]]) for k in ("rate_down", "rate_up") if prefix + k[5:] in body}
+
+
+def client_split(value) -> dict:
+    try:
+        return split.validate(value)
+    except ValueError:
+        bad("split.invalid", field="networks")
 
 
 def client_key(pk) -> str:

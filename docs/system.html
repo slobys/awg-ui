@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/system.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面板与登录安全 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html" aria-current="page">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="system">
+        <p class="group">服务器与系统</p><h1>面板与登录安全</h1>
+<p>在「系统」管理浏览器登录方式、证书和面板行为。修改访问设置前保留一个可用的 SSH 会话，以便找回入口。</p>
+<h2 id="改地址和证书">改地址和证书</h2>
+<p>「面板地址」决定浏览器访问的 IP 或域名。修改后保存完整的新链接。设备连接地址要去<a href="server.html">服务器</a>页面修改。</p>
+<p>在 <strong>系统 → 证书设置</strong> 选择证书来源，应用后核对签发状态和浏览器地址。</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>怎么设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Let’s Encrypt · 通过 80 端口</td>
+<td>确认 IP 或域名指向本机，允许外部访问 TCP 80。已有网页服务时按「设置通过网页服务器验证」处理</td>
+</tr>
+<tr>
+<td>Let’s Encrypt · 通过 Cloudflare</td>
+<td>用托管于 Cloudflare 的域名，记录使用 DNS only。填写仅对此域名有 Zone Read 和 DNS Edit 权限的 API 令牌，无需 80 端口</td>
+</tr>
+<tr>
+<td>自有证书</td>
+<td>填写服务器上完整证书链和匹配私钥的文件路径，例如 <code>/etc/letsencrypt/live/example.com/fullchain.pem</code> 和同目录的 <code>privkey.pem</code></td>
+</tr>
+</tbody>
+</table>
+<p>证书申请失败时，修复解析或验证端口后点 <strong>立即获取证书</strong>。迁移到新服务器时，需重新配置 Cloudflare 令牌或自有证书。希望仅通过 SSH 访问，可用 <code>awg-router reconfigure</code> 重选访问方式。</p>
+<h2 id="更改密码和启用两步验证">更改密码和启用两步验证</h2>
+<ol>
+<li>在 <strong>系统 → 面板登录</strong> 找到「更改密码」，按提示设置新密码，存入密码管理器。</li>
+<li>在「验证器代码」点 <strong>启用</strong>，用身份验证器扫描二维码，输入应用显示的 6 位数字确认。</li>
+<li>保留当前会话，在另一个浏览器窗口验证密码和动态代码能否登录。不要分享二维码或备用密钥。</li>
+</ol>
+<p>如果无法登录，可在有管理权限的服务器终端运行 <code>awg-router info</code> 查看地址，<code>awg-router password</code> 重置密码。丢失验证器时可用 <code>awg-router 2fa-off</code> 恢复密码登录，随后重新绑定。</p>
+<h2 id="调整面板行为">调整面板行为</h2>
+<ul>
+<li><strong>语言与服务器名称</strong> 用于区分不同服务器。首次打开默认显示简体中文，手动切换后浏览器会记住选择。</li>
+<li><strong>面板停止时 → 阻止级联流量</strong> 在面板停止、重启或更新时阻止依赖出口的连接。需要保持原出口限制时保留此选项。</li>
+<li><strong>全部改为直连</strong> 允许相关连接暂时使用本服务器公网 IP。启用前确认可以接受出口地址变化。</li>
+<li><strong>服务器自身从哪个地址访问外网</strong> 用于多 IP 环境。确认源地址可用后再更换，先验证外部服务和更新检查。</li>
+</ul>
+<h2 id="查看配置与添加手机入口">查看配置与添加手机入口</h2>
+<p>在「服务器连接」核对当前管理的服务、接口、上次检查和规则应用时间。如外部操作改动了运行规则，可先核对保存的策略，再点 <strong>重新应用规则</strong>，然后检查应用时间和日志。</p>
+<p>「当前生效的配置 → 显示」用于排查运行配置差异，分享诊断信息前务必隐藏密钥。</p>
+<p>在 <strong>系统 → 安装到手机</strong> 查看引导，用手机浏览器打开面板并添加到主屏幕。这是管理入口。手机要建立 VPN 连接，仍需<a href="quick-start.html">安装客户端并导入配置</a>。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="dns.html"><small>← 上一页</small>DNS 与域名解析</a>
+<a rel="next" href="telegram.html"><small>下一页 →</small>Telegram 通知与管理</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#改地址和证书">改地址和证书</a>
+<a href="#更改密码和启用两步验证">更改密码和启用两步验证</a>
+<a href="#调整面板行为">调整面板行为</a>
+<a href="#查看配置与添加手机入口">查看配置与添加手机入口</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

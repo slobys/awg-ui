@@ -923,7 +923,7 @@ class Bot:
             caption += "\n" + tr(L, "cfg_qr_big")
         notify.send_document(c["token"], cid, cfg.get("filename") or "awg.conf", cfg["conf"].encode(), caption,
                              c["via"], html=True)
-        if cfg.get("link"):
+        if cfg.get("link") and len(cfg["link"]) <= 3800:
             notify.send(c["token"], cid, vpn_key(L, cfg["link"]), c["via"], html=True)
 
     # ------------------------------------------------------------- напоминания клиентам
@@ -2031,7 +2031,7 @@ class Bot:
             caption = tr(L, "cfg_qr_big")
         notify.send_document(c["token"], c["chat_id"], cfg.get("filename") or "awg.conf",
                              cfg["conf"].encode(), caption, c["via"], html=True)
-        if cfg.get("link"):
+        if cfg.get("link") and len(cfg["link"]) <= 3800:
             self._send(c, vpn_key(L, cfg["link"]))
         self.ops.audit(Msg("tg.act_config", name=name))
 

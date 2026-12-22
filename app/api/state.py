@@ -7,7 +7,7 @@ import json
 import time
 
 from .. import (awgconf, checks, config, countries, hostnet, limits, lists, notify,
-                selfupdate, totp)
+                selfupdate, split, totp)
 from ..checks import field
 from ..i18n import Msg
 from ..panel import (app, engine, notifier, panel_origin, panel_url, store, tls, updates)
@@ -118,6 +118,7 @@ def _state_view() -> dict:
                        if bot_name and c["public_key"] in share_of else None,
             "cps": clients.cps_view(st.get("cps", {}).get(c["public_key"])),
             "host": (st.get("chost") or {}).get(c["public_key"]),
+            "split": (st.get("client_splits") or {}).get(c["public_key"]),
             "policy": {"outbound": cp.get("outbound", "inherit"),
                        "rules_mode": cp.get("rules_mode", "inherit"),
                        "rules": cp.get("rules") or [], "note": cp.get("note", "")},
@@ -141,6 +142,7 @@ def _state_view() -> dict:
                    "last_error": engine.last_error, "ruleset_size": len(engine.ruleset)},
         "phase": engine.phase(),
         "routing": st["routing"],
+        "client_split": split.policy(st),
         "hosts": {"default": engine.srv.client_host(st), "choices": engine.srv.host_choices(st)},
         "addrs": engine.addrs_view(st),         # исходящие и входящие адреса сервера (1.25.0)
         "global_effective": engine.resolve(engine.default_out(st, None), st),

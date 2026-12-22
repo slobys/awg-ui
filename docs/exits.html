@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/exits.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出口与负载均衡 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html" aria-current="page">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="exits">
+        <p class="group">日常管理</p><h1>出口与负载均衡</h1>
+<p>出口决定进入 AWG 的流量最终从哪里上网。只用当前服务器的公网 IP 时，保留「直连」即可。需要第二条线路时再添加出口。</p>
+<p><img src="assets/exits.png" alt="演示出口卡片，包含状态、流量、每月限额和备用路径" /></p>
+<h2 id="接入第二台-amneziawg-服务器">接入第二台 AmneziaWG 服务器</h2>
+<p>假设手机已连到服务器 A，你想让某些网站通过服务器 B 访问。</p>
+<ol>
+<li>在 B 上新建一个专供 A 使用的客户端，例如「来自 A」。下载该客户端的 <code>.conf</code> 或复制 <code>vpn://</code>。如果 B 支持设备分流，给这条中转连接选 <strong>全部走 AWG</strong>，再导出。</li>
+<li>在 A 上进入 <strong>出口 → 添加出口 → AmneziaWG</strong>，取名「线路 B」，导入刚准备的配置。不要使用 A 自己的客户端配置。</li>
+<li>保存并启用，在「概览」或「出口」点 <strong>检查</strong>。确认线路可用后再分配流量。</li>
+<li>在 A 的 <strong>路由</strong> 中把指定网站的规则出口设成「线路 B」。希望其余未匹配的流量也走 B，就把默认出口一起改为 B。</li>
+</ol>
+<p>此时访问匹配网站的路径为「手机 → A → B → 网站」。可以先只给测试设备设置该出口，验证后再应用到更多用户。</p>
+<h2 id="添加-socks5-代理">添加 SOCKS5 代理</h2>
+<p>在 <strong>出口 → 添加出口 → SOCKS5</strong> 填入地址和端口，需要身份验证时再填用户名与密码。也能粘贴 <code>socks5://用户名:密码@地址:端口</code>，保存前检查拆分后的字段。</p>
+<p>代理需要支持 UDP ASSOCIATE 才能转发 UDP。网页能打开但语音或游戏异常时，分别检查 TCP 和 UDP，不要只看连通检查结果。</p>
+<h2 id="指定网站和默认出口">指定网站和默认出口</h2>
+<p>编辑出口时可以选择网站、域名列表、网络列表或全部流量。保存后到 <strong>路由 → 全局规则</strong> 检查顺序与默认出口。已有专属规则的设备需要单独核对。</p>
+<p>服务器有多个出站 IP 时，用「从此地址连接」选择连接该出口的源地址。经由此出口的客户端都会受影响。</p>
+<h2 id="线路故障和额度用完时">线路故障和额度用完时</h2>
+<p>打开出口，分别设置「不可用时」和「达到限额时」。两者处理不同情况。</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>发生什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阻止</td>
+<td>暂停该路径的流量，避免改用其他 IP</td>
+</tr>
+<tr>
+<td>直连</td>
+<td>改用当前 AWG 服务器的公网 IP</td>
+</tr>
+<tr>
+<td>另一个出口</td>
+<td>交给指定的备用线路</td>
+</tr>
+<tr>
+<td>仅通知</td>
+<td>达到额度时继续使用原线路，适合只想收到提醒的场景</td>
+</tr>
+</tbody>
+</table>
+<p>每月流量限额是经过该出口的合计用量。下载、上传速度可分别设置。删除出口前先查看「使用者」和替代出口，确认默认路径、备用路径及引用它的规则如何变化。</p>
+<h2 id="多条线路负载均衡">多条线路负载均衡</h2>
+<ol>
+<li>到 <strong>路由 → 默认</strong> 选择「负载均衡」，勾选参与均衡的出口。</li>
+<li>设置「所有出口都不可用时」的处理方式。只希望部分网站均衡时，在那条规则中选择负载均衡和参与线路。</li>
+<li>打开客户端列表看各设备分配到的出口。面板按设备选择较空闲的线路，设有速度上限时也会参考上限。</li>
+</ol>
+<p>同一设备的单次下载不会把几条线路的带宽相加。负载变化时，分配调整需要时间，可用新连接验证。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="split.html"><small>← 上一页</small>智能分流</a>
+<a rel="next" href="routing.html"><small>下一页 →</small>全局与客户端规则</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#接入第二台-amneziawg-服务器">接入第二台 AmneziaWG 服务器</a>
+<a href="#添加-socks5-代理">添加 SOCKS5 代理</a>
+<a href="#指定网站和默认出口">指定网站和默认出口</a>
+<a href="#线路故障和额度用完时">线路故障和额度用完时</a>
+<a href="#多条线路负载均衡">多条线路负载均衡</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

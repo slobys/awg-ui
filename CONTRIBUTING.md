@@ -38,7 +38,7 @@ yourself: on a pull request GitHub runs only CodeQL, and the maintainer runs the
 before merging and before every release.
 `tests/test_rules.py` checks many of the rules above (translations, saved fields, exit references, pinned
 actions and third-party code, nothing loaded from third-party hosts), so a failure there tells you what was missed.
-Network tests (`tests/*_e2e.py`) need root and are listed in the README, "Development".
+Network tests (`tests/*_e2e.py`) need root and are listed in the [development reference](docs/reference/README.md#development).
 
 ## Pull requests
 

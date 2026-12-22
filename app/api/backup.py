@@ -291,6 +291,10 @@ def _clean_backup_state(new: dict) -> dict:
             if v := at(f"{f}.{k}", lambda: checks.rate(L.get(k))):
                 st["limits"][pk][k] = v
 
+    for pk, rule in obj("client_splits").items():
+        st.setdefault("client_splits", {})[pk] = at(
+            f"client_splits.{pk[:12]}", lambda: checks.client_key(pk) and checks.client_split(rule))
+
     # свой адрес сервера в конфиге клиента (#37); адреса, которых нет у этого сервера, снимает restore_state
     for pk, h in obj("chost").items():
         st["chost"][pk] = at(f"chost.{pk[:12]}", lambda: checks.client_key(pk) and checks.host_text(h))
@@ -318,6 +322,8 @@ def _clean_backup_state(new: dict) -> dict:
     # настройки: только известные поля. Адрес сервера, второй адрес, адрес для клиентов и название сервера во
     # вкладке — этого сервера, а не из копии (restore_state), поэтому из копии не берутся
     s, out = obj("settings"), st["settings"]
+    if "client_split" in s:
+        out["client_split"] = at("settings.client_split", lambda: checks.client_split(s["client_split"]))
     if "list_update_hours" in s:
         out["list_update_hours"] = at("settings.list_update_hours",
                                       lambda: checks.list_update_hours(s["list_update_hours"]))

@@ -1165,11 +1165,11 @@ class ErrorFieldTest(unittest.TestCase):
 
     def test_browser_marks_fields(self):
         js = panel_js.source()
-        for fld in ("config socks", "socks", "name", "port", "address", "client_dns", "token", "chat_id", "params.${k}"):
+        for fld in ("config socks", "socks", "name", "port", "address", "client_dns", "token", "chat_id", "networks", "params.${k}"):
             self.assertIn(f'data-field="{fld}"', js)
         # и свой DNS правила: общие и клиента (1.22.0), окно правила (1.23.0), окно сертификата (1.24.0, токен Cloudflare),
         # адрес панели и исходящий адрес самого сервера на вкладке «Система» (1.25.0)
-        self.assertEqual(js.count("markField(e, "), 8)
+        self.assertEqual(js.count("markField(e, "), 9)
         self.assertIn("pendingS = data", js)
 
 

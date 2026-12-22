@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/quick-start.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>连接第一台设备 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html" aria-current="page">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="quick-start">
+        <p class="group">开始使用</p><h1>连接第一台设备</h1>
+<p>先用一台手机或电脑完成连接。保留默认出口「直连」，暂时不用添加出口、规则或第二台服务器。</p>
+<h2 id="创建设备">创建设备</h2>
+<ol>
+<li>登录 AWG，确认「概览」显示 <strong>运行中</strong>。</li>
+<li>打开 <strong>客户端 → 添加客户端</strong>，填写容易识别的名称，例如「我的手机」。第一次测试可以保留默认值，暂时不设限额。</li>
+<li>保存后，在列表里点设备名称，打开 <strong>连接</strong>。给每台设备单独创建一份配置。</li>
+</ol>
+<p><img src="assets/clients.png" alt="演示面板的客户端列表，右上角是添加客户端按钮" /></p>
+<h2 id="选择导入方式">选择导入方式</h2>
+<table>
+<thead>
+<tr>
+<th>你用的应用</th>
+<th>面板里选什么</th>
+<th>在设备上怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 版 AmneziaVPN</td>
+<td>下载通用 .conf，或复制 vpn:// 链接</td>
+<td>点「+」，从文件导入，或选择从剪贴板添加已有配置</td>
+</tr>
+<tr>
+<td>AmneziaWG</td>
+<td>下载通用 .conf</td>
+<td>在应用中添加隧道，从文件导入</td>
+</tr>
+<tr>
+<td>支持单张配置码的手机应用</td>
+<td>配置二维码（较小配置）</td>
+<td>用应用内的扫码功能导入</td>
+</tr>
+<tr>
+<td>支持连续扫码的 AmneziaVPN</td>
+<td>AmneziaVPN 扫码导入（较大配置）</td>
+<td>打开应用内的扫码器，点面板的「开始轮播」</td>
+</tr>
+<tr>
+<td>Linux 的 awg-quick</td>
+<td>仅限 Linux · awg-quick</td>
+<td>在 Linux 主机上用该工具加载以 <code>-linux.conf</code> 结尾的配置</td>
+</tr>
+</tbody>
+</table>
+<p>从 v1.26.4 开始，面板会为较长的路由列表分别提供通用文件和 Linux 文件。AmneziaVPN 请选通用文件，选择方式见<a href="split.html">智能分流</a>。</p>
+<blockquote>
+<p>配置文件、配置二维码和 <code>vpn://</code> 链接都包含设备凭据。只在自己的设备或可信的私密通道中传输，避免上传到在线转换网站。</p>
+</blockquote>
+<h2 id="扫码导入智能分流配置">扫码导入智能分流配置</h2>
+<p>智能分流包含许多路由，一张二维码装不下。请在另一台设备上打开面板，进入 <strong>客户端 → 设备名 → 连接</strong>。</p>
+<ol>
+<li>找到 <strong>AmneziaVPN 扫码导入</strong>。如果面板显示「个人链接」，先点下方的 <strong>AmneziaVPN 扫码导入</strong> 切换。仅通过 SSH 访问的面板会直接显示配置码。</li>
+<li>用手机打开 AmneziaVPN 内的扫码器，对准完整的二维码，再在面板点 <strong>开始轮播</strong>。</li>
+<li>保持手机对准，直到应用提示导入完成。「1 / 115」表示正在显示第 1 张，共 115 张，实际数量因配置而异。遗漏的码会循环重播，也可以暂停后用左右箭头逐张查看。</li>
+</ol>
+<p>整组二维码包含设备凭据。不要截图分享。切换设备或更换配置后，退出扫码器再重新开始。应用不支持连续扫码或配置超过轮播容量时，使用通用 <code>.conf</code> 或 <code>vpn://</code>。</p>
+<h2 id="在手机上打开个人链接">在手机上打开个人链接</h2>
+<p>使用 HTTPS 面板时，在电脑上找到设备的个人链接，私下发给手机。也可以用手机系统相机扫描<strong>个人链接二维码</strong>，打开网页，下载配置，再用客户端应用导入。</p>
+<p>个人链接用于打开下载页。仅通过 SSH 隧道管理面板时，个人链接不可用，可以使用 AmneziaVPN 连续扫码或导入文件。</p>
+<h2 id="确认已经连上">确认已经连上</h2>
+<ol>
+<li>在客户端应用选择刚导入的配置，点击连接。</li>
+<li>打开一个预期经 AWG 访问的网站，产生一些流量。使用智能分流时，选一个目标 IP 走隧道的网站。</li>
+<li>回到 <strong>客户端</strong> 列表，检查这台设备的活动时间、在线状态和收发流量。再到 <strong>路由 → 路由检测</strong> 核对目标去向。</li>
+</ol>
+<p>仍然离线时，先查服务器入站地址与 UDP 端口。已经在线但打不开网站时，先查出口与 DNS。可按<a href="faq.html">常见问题</a>逐项排查。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="installation.html"><small>← 上一页</small>安装与登录</a>
+<a rel="next" href="overview.html"><small>下一页 →</small>概览与日志</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#创建设备">创建设备</a>
+<a href="#选择导入方式">选择导入方式</a>
+<a href="#扫码导入智能分流配置">扫码导入智能分流配置</a>
+<a href="#在手机上打开个人链接">在手机上打开个人链接</a>
+<a href="#确认已经连上">确认已经连上</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

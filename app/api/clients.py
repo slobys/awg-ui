@@ -2,11 +2,13 @@
 личная ссылка (страница /s/… без входа)."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import secrets
 import time
 
-from .. import (awgconf, checks, config, cps, limits)
+from .. import (awgconf, checks, config, cps, limits, split)
 from ..checks import bad
 from ..panel import (STATIC, app, engine, share_url, store, user_errors)
 from ..web import Page
@@ -164,10 +166,24 @@ def share_page(req, token):
 
 @app.get("/s/api/{token}", public=True)
 def share_data(req, token):
-    d = share_info(token)
+    status_only = (getattr(req, "headers", None) or {}).get("X-Status-Only") == "1"
+    pk = share_pk(token)
+    if not pk:
+        bad("err.share_gone", 404)
+    # Let an open personal page notice changed device routes on its next poll
+    # without transferring the entire smart profile every minute.
+    rule = store.peek(lambda st: split.policy(st, pk))
+    version = json.dumps(rule, sort_keys=True)
+    if rule["mode"] == "smart":
+        try:
+            version += str(split.CACHE.stat().st_mtime_ns)
+        except OSError:
+            version += "bundled"
+    tag = hashlib.sha256(version.encode()).hexdigest()[:20]
+    d = share_info(token, config=not status_only)
     if d is None:
         bad("err.share_gone", 404)
-    return d
+    return {**d, "split_tag": tag}
 
 
 def share_info(token: str, config: bool = True) -> dict | None:
@@ -240,6 +256,34 @@ def get_cps(req):
     params = sv.get("params") or {}
     return {"presets": cps.catalog(), "server": {k: params.get(k) or "" for k in cps.KEYS},
             "server_match": sv.get("cps_server")}
+
+
+@app.put("/api/client-split")
+def put_global_split(req):
+    rule = checks.client_split(req.json())
+    store.mutate(lambda st: st["settings"].update(client_split=rule))
+    return {"ok": True, "split": rule}
+
+
+@app.put("/api/client-split/{pk:path}")
+def put_client_split(req, pk):
+    _pk(pk)
+    body = req.json()
+    rule = None if body.get("mode") == "inherit" else checks.client_split(body)
+
+    def update(st):
+        if pk not in st.get("keys", {}):
+            if any(c["public_key"] == pk for c in engine.clients):
+                bad("usr.no_key")
+            bad("err.not_found", 404)
+        entries = st.setdefault("client_splits", {})
+        if rule:
+            entries[pk] = rule
+        else:
+            entries.pop(pk, None)
+
+    store.mutate(update)
+    return {"ok": True, "split": rule}
 
 
 @app.put("/api/cps/{pk:path}")

@@ -461,6 +461,8 @@ window.addEventListener("awgr-theme", drawThemeBtn);
 function applyStaticTexts() {
   tabShown = null;  // длина подписей после смены языка другая
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $("#docs-link").title = t("top.docs");
+  $("#docs-link").setAttribute("aria-label", t("top.docs"));
   $("#support").setAttribute("aria-label", t("top.support"));   // на телефоне видно только ♥ (ВЛ6)
   drawThemeBtn();
   $("#lang-login").outerHTML = langSelect("lang-login");
@@ -611,7 +613,7 @@ async function refresh(auto = false) {
   // перезагрузкой страницы)
   if (auto && tab === "server" && !anyModal()) { drawEngine(); drawAddrStatus(); }     // и состояния адресов (1.25.0)
   // трафик по правилам (1.24.0) — только цифры в готовых местах строк
-  if (auto && tab === "routing" && !anyModal()) { fillRuleTraffic(); drawClientRules(); drawServerAddrs(); }
+  if (auto && tab === "routing" && !anyModal()) { bindGlobalSplit(); fillRuleTraffic(); drawClientRules(); drawServerAddrs(); }
   listsBusy = busy;
   // при фоновом опросе не трогаем вкладки с формами и результатами проверок
   if (auto && !["overview", "clients", "exits"].includes(tab)) return;

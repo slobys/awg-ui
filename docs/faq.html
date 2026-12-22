@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/faq.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>常见问题 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html" aria-current="page">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="faq">
+        <p class="group">维护与排查</p><h1>常见问题</h1>
+<p>先区分「管理面板打不开」「设备无法连接」和「已连接但网站打不开」。三个问题涉及的端口和检查位置不同。</p>
+<h2 id="登录地址忘了或页面打不开">登录地址忘了或页面打不开</h2>
+<p>在服务器运行 <code>awg-router info</code>，使用完整链接，保留端口和秘密路径。公开 HTTPS 模式检查管理 TCP 端口与云安全组。SSH 模式先建立本地隧道并保持终端打开。</p>
+<p>忘记密码或丢失验证器时，参阅<a href="system.html">面板与登录安全</a>。首次安装中断且还没有 <code>awg-router</code> 命令时，检查安装终端的第一条错误。</p>
+<h2 id="浏览器提示证书警告">浏览器提示证书警告</h2>
+<p>核对域名解析和证书对应的地址。HTTP 验证需要 TCP 80 可达。已有网页服务器占用端口时，使用网页服务器验证配置。修复后在 <strong>系统 → 证书设置</strong> 点 <strong>立即获取证书</strong>，验证通过后再输入管理凭据。</p>
+<h2 id="设备一直离线">设备一直离线</h2>
+<ol>
+<li>确认「概览」显示运行中，设备没有被停用、到期或达到流量限额。</li>
+<li>核对配置中的服务器地址和 <strong>服务器 → 端口（UDP）</strong>。同时检查云安全组和主机防火墙，放行 TCP 端口无法代替 UDP。</li>
+<li>近期改过地址、端口或参数时，下载新配置并重新导入。同一份配置只给一台设备使用。</li>
+<li>连接后主动访问应走隧道的目标，再检查「客户端」的最近活动。</li>
+</ol>
+<h2 id="在线但网站打不开">在线但网站打不开</h2>
+<ul>
+<li>仅部分网站失败时，在「路由检测」输入域名和实际 IP，对照命中的规则、专属规则及备用出口。</li>
+<li>IP 可以访问但域名解析失败时，核对<a href="dns.html">服务器 DNS</a>、设备私人 DNS 和上游连接。</li>
+<li>只有某个出口失败时，点 <strong>检查</strong>。再核对备用策略、限额、代理的 UDP 支持及凭据是否有效。</li>
+<li>仅大文件下载卡住时，记录原值后尝试调整 MTU，重新导入并复测。</li>
+</ul>
+<h2 id="没有智能分流或导入后没变化">没有智能分流或导入后没变化</h2>
+<p>「全局客户端分流」从 v1.26.4 开始提供。旧版本请先<a href="maintenance.html">检查更新</a>。升级后查看设备是否跟随全局，再下载并导入最新配置。旧配置不会自动同步。</p>
+<p>使用 AmneziaVPN 时选通用 <code>.conf</code> 或 <code>vpn://</code>。较大的配置也能用 AmneziaVPN 应用内的扫码器<a href="quick-start.html">连续扫码导入</a>。停在第一张时，检查是否点了「开始轮播」。系统相机只适合扫描个人下载页链接。Windows 设备可以按<a href="split.html">智能分流验证步骤</a>检查真实接口。</p>
+<h2 id="找不到-linux-headers-或模块安装失败">找不到 linux-headers 或模块安装失败</h2>
+<p>在 <strong>服务器 → AmneziaWG 引擎</strong> 查看安装日志。遇到 <code>Unable to locate package linux-headers-…</code> 时，先确认当前运行的内核及对应头文件是否可用。</p>
+<pre><code class="language-bash">uname -r
+apt-cache policy &quot;linux-headers-$(uname -r)&quot;
+</code></pre>
+<p>Debian 上，安装器会尝试从官方快照获取与当前内核匹配的头文件。快照不可达、缺少软件包或需要更换内核时，会停止安装并继续使用 amneziawg-go。不要用其他内核版本的头文件强行替代。</p>
+<p>检查网络、软件源和宿主机限制后再重试。若服务仍在 go 引擎上正常运行，可以先继续使用。</p>
+<h2 id="更新后如何反馈问题">更新后如何反馈问题</h2>
+<p>记录发生时间、面板版本、操作系统、容器或主机模式、当前引擎和复现步骤。使用 <code>awg-router logs</code> 取出相关片段，隐藏 IP、秘密路径、密码、令牌、配置链接和私钥后，再<a href="https://github.com/slobys/awg-ui/issues">提交问题</a>。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="maintenance.html"><small>← 上一页</small>更新、备份与迁移</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#登录地址忘了或页面打不开">登录地址忘了或页面打不开</a>
+<a href="#浏览器提示证书警告">浏览器提示证书警告</a>
+<a href="#设备一直离线">设备一直离线</a>
+<a href="#在线但网站打不开">在线但网站打不开</a>
+<a href="#没有智能分流或导入后没变化">没有智能分流或导入后没变化</a>
+<a href="#找不到-linux-headers-或模块安装失败">找不到 linux-headers 或模块安装失败</a>
+<a href="#更新后如何反馈问题">更新后如何反馈问题</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

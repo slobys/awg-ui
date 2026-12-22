@@ -414,11 +414,88 @@ function routingCountryButtons() {
   return (COUNTRY_ORDER[LANG] || COUNTRY_ORDER.ru).filter((cc) => S.country_presets[cc])
     .map((cc) => `<button class="btn" data-cp="${cc}">${esc(t("cp.apply_" + cc))}</button>`).join("");
 }
+// Device routes are saved separately from the server's exit/rule draft.
+function splitCard(c = null) {
+  const rule = c?.split || S.client_split || { mode: "smart" };
+  const label = t("split." + rule.mode);
+  return `<div data-split-mode="${esc(rule.mode)}" class="split-card ${c ? "split-device" : "panel panel-pad"}">
+    <span class="split-icon" aria-hidden="true">${symbol("devices", 22)}</span>
+    <div class="split-copy">
+      <div><strong>${esc(t(c ? "split.device" : "split.title"))}</strong>
+        <span class="split-mode">${esc(c && !c.split ? t("split.inherit", { mode: label }) : label)}</span></div>
+      <p class="muted small">${esc(t("split." + rule.mode + "_hint"))}</p>
+      ${c ? "" : `<p class="muted small">${esc(t("split.scope"))}</p>`}
+    </div>
+    <button type="button" class="btn sm" data-edit-split>${esc(t("btn.edit"))}</button>
+  </div>`;
+}
+
+function bindGlobalSplit() {
+  const card = $("#split-global");
+  if (!card) return;
+  if ($(".split-card", card)?.dataset.splitMode !== S.client_split?.mode) card.innerHTML = splitCard();
+  $("[data-edit-split]", card).onclick = () => editSplit(null);
+}
+
+function editSplit(c, onSaved) {
+  const globalRule = S.client_split || { mode: "smart" };
+  const current = c ? (c.split || { mode: "inherit" }) : globalRule;
+  const modes = ["smart", "full", "include", "exclude"];
+  if (c) modes.unshift("inherit");
+  const option = (mode) => {
+    const label = mode === "inherit" ? t("split.inherit", { mode: t("split." + globalRule.mode) }) : t("split." + mode);
+    return `<label class="split-option">
+      <input type="radio" name="split-mode" value="${mode}" ${current.mode === mode ? "checked" : ""}>
+      <span><strong>${esc(label)}</strong><span class="muted small">${esc(t("split." + mode + "_hint"))}</span></span>
+    </label>`;
+  };
+  openModal2(t(c ? "split.device" : "split.title"), `
+    <div class="split-options">${modes.map(option).join("")}</div>
+    <label class="field" id="split-list" hidden><span>${esc(t("split.networks"))}</span>
+      <textarea id="split-networks" data-field="networks" dir="ltr" rows="4" spellcheck="false"
+        placeholder="8.8.8.8&#10;203.0.113.0/24">${esc((current.networks || []).join("\n"))}</textarea>
+      <span class="hint">${esc(t("split.networks_hint"))}</span>
+    </label>
+    <p class="muted small">${esc(t("split.ipv4"))}</p>
+    <div class="notice">${esc(t("split.reimport"))}</div>
+    <div class="err small" role="alert" id="split-error"></div>`,
+    `<button class="btn" data-close>${esc(t("btn.cancel"))}</button>
+     <button class="btn primary" id="split-save">${esc(t("btn.save"))}</button>`);
+  const save = $("#split-save"), error = $("#split-error");
+  const mode = () => $('input[name="split-mode"]:checked').value;
+  const change = () => {
+    $("#split-list").hidden = !["include", "exclude"].includes(mode());
+    error.textContent = "";
+  };
+  $(".split-options").onchange = change;
+  change();
+  save.onclick = async () => {
+    const body = { mode: mode() };
+    if (!$("#split-list").hidden) body.networks = $("#split-networks").value.split(/[\s,，]+/).filter(Boolean);
+    save.disabled = true;
+    try {
+      const r = await api("PUT", c ? "client-split/" + encodeURIComponent(c.public_key) : "client-split", body);
+      if (save.isConnected && $("#modal2").open) {
+        if (c) c.split = r.split;
+        else S.client_split = r.split;
+        closeModal2();
+        onSaved?.();
+      }
+      toast(t("split.reimport"));
+      refresh();
+    } catch (e) {
+      error.textContent = e.message;
+      markField(e, $("#modal2"));
+    } finally { save.disabled = false; }
+  };
+}
+
 function viewRouting() {
   const rd = routingDraft || routingNow();
   // «+ Добавить правило» и «Применить для …» — своей строкой под заголовком: в шапке рядом с коротким подзаголовком
   // (en, zh) они уезжали вправо (владелец, 2026-11-20)
   return `
+  <section class="section" id="split-global">${splitCard()}</section>
   <div class="savebar" id="savebar" hidden><span>${esc(t("rt.unsaved"))}</span>
     <span class="actions"><button class="btn sm" id="g-reset">${esc(t("btn.discard"))}</button><button class="btn sm primary" id="g-save">${esc(t("rt.save"))}</button></span></div>
   <section class="section">
@@ -448,7 +525,7 @@ function viewRouting() {
   ${clientRulesHtml()}
   ${serverAddrsHtml()}
   <section class="section">
-    <div class="section-head"><div><h2>${esc(t("tr.title"))}</h2><p class="muted small">${esc(t("tr.subtitle"))}</p></div></div>
+    <div class="section-head"><div><h2>${esc(t("tr.title"))}</h2><p class="muted small">${esc(t("split.trace"))}</p></div></div>
     <div class="panel panel-pad">
       <form class="trace-form" id="trace-form">
         <label class="field"><span>${esc(t("tr.client"))}</span><select id="t-client"><option value="">${esc(t("tr.any"))}</option>${S.clients.map((c) => `<option value="${esc(c.public_key)}">${esc(c.name || c.ip)} — ${esc(c.ip || "")}</option>`).join("")}</select></label>
@@ -488,6 +565,7 @@ function drawRoutingRules() {
   }, openRoutingRule);
 }
 bind.routing = () => {
+  bindGlobalSplit();
   const draft = routingDraft || structuredClone(routingNow());
   const upd = () => { routingDraft = draft; $("#savebar").hidden = !routingDirty(); };
   drawRoutingRules();
@@ -532,8 +610,13 @@ bind.routing = () => {
     }
     out.innerHTML = `<span class="muted">${esc(t("probe.checking"))}</span>`;
     try {
-      const r = await api("POST", "trace", { client: $("#t-client").value, ip: $("#t-ip").value.trim() });
-      out.innerHTML = `<div>${th("tr.result", { exit: effChip(r.effective, r.result) })}</div>
+      const r = await api("POST", "trace", { client: $("#t-client").value, ip: $("#t-ip").value.trim(), device: true });
+      if (r.via_tunnel === false) {
+        out.textContent = t("split.local", { ip: r.ip });
+        return;
+      }
+      out.innerHTML = `<div>${esc(r.via_tunnel ? t("split.tunnel", { ip: r.ip }) : t("split.manual"))}</div>
+        <div>${th("tr.result", { exit: effChip(r.effective, r.result) })}</div>
         <ol>${r.steps.map((s) => `<li>${esc(tm(s))}</li>`).join("")}</ol>`;
     } catch (err) { out.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
   };

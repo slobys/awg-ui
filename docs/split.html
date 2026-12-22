@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- Создано tools/build_docs.py из docs/guide/split.md -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能分流 · AWG</title>
+  <link rel="icon" href="assets/awg.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("awg-docs-theme") || ""; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/search-index.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="bar">
+      <button id="menu" class="icon" aria-controls="chapters" aria-expanded="false" aria-label="打开导航">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="index.html"><img src="assets/awg.svg" alt="" width="34" height="34">AWG<span>使用文档</span></a>
+      <button id="find" aria-label="搜索文档" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <span>搜索文档</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="quick" href="quick-start.html">快速开始</a>
+      <a class="repo" href="https://github.com/slobys/awg-ui">GitHub ↗</a>
+      <button id="theme" class="icon" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <div id="shade" hidden></div>
+    <nav id="chapters" aria-label="文档导航">
+      <h2>开始使用</h2>
+<a href="index.html">使用文档</a>
+<a href="installation.html">安装与登录</a>
+<a href="quick-start.html">连接第一台设备</a>
+<h2>日常管理</h2>
+<a href="overview.html">概览与日志</a>
+<a href="clients.html">客户端与限额</a>
+<a href="split.html" aria-current="page">智能分流</a>
+<a href="exits.html">出口与负载均衡</a>
+<a href="routing.html">全局与客户端规则</a>
+<h2>服务器与系统</h2>
+<a href="server.html">服务器与内核模块</a>
+<a href="dns.html">DNS 与域名解析</a>
+<a href="system.html">面板与登录安全</a>
+<a href="telegram.html">Telegram 通知与管理</a>
+<h2>维护与排查</h2>
+<a href="maintenance.html">更新、备份与迁移</a>
+<a href="faq.html">常见问题</a>
+      <div class="external">
+        <a href="https://github.com/slobys/awg-ui/releases/latest">最新正式版 ↗</a>
+        <a href="https://github.com/slobys/awg-ui/issues">反馈问题 ↗</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <article class="split">
+        <p class="group">日常管理</p><h1>智能分流</h1>
+<p>希望国内网站走手机流量或家里的宽带，其他公网 IPv4 走 AWG，可以用智能分流。一台 AWG 服务器就够了。</p>
+<blockquote>
+<p><strong>适用于 v1.26.4 及以上版本</strong>　升级后请重新导入设备配置。「全局规则 → 应用于中国」控制的是服务器出口，无法让已经进了隧道的流量回到设备本地。</p>
+</blockquote>
+<h2 id="所有设备默认智能分流">所有设备默认智能分流</h2>
+<ol>
+<li>打开 <strong>路由 → 全局客户端分流 → 编辑</strong>，选择 <strong>智能分流</strong>，保存。</li>
+<li>在 <strong>客户端 → 设备名 → 连接</strong> 检查「此设备的分流」。希望统一管理就保留「跟随全局」。</li>
+<li>给每台受影响的设备重新下载配置并导入，连接新配置后再测试。</li>
+</ol>
+<p><img src="assets/routing.png" alt="路由页顶部为全局客户端分流，下方的全局规则单独控制服务器出口" /></p>
+<p>只想用这一台 AWG 服务器上网时，保持服务器默认出口为「直连」。有额外出口规则时，进入 AWG 的流量还会继续按规则选择出口。</p>
+<h2 id="跟随全局和智能分流有什么区别">跟随全局和智能分流有什么区别</h2>
+<p>假设全局目前为「智能分流」。手机选「跟随全局 · 智能分流」，电脑单独选「智能分流」，此时导出的两份配置采用相同的分流策略。</p>
+<table>
+<thead>
+<tr>
+<th>设备选择</th>
+<th>将全局改为「全部走 AWG」后重新导出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手机 · 跟随全局</td>
+<td>随之改成全部走 AWG</td>
+</tr>
+<tr>
+<td>电脑 · 智能分流</td>
+<td>仍采用智能分流，直到手动改回跟随全局</td>
+</tr>
+</tbody>
+</table>
+<p>已导入的配置保持原样。更改面板上的模式后，客户端不会自动同步。</p>
+<p><img src="assets/device.png" alt="设备分流的五个选项，第一项跟随全局，第二项为固定智能分流" /></p>
+<h2 id="单独设置一台设备">单独设置一台设备</h2>
+<p>进入 <strong>客户端 → 设备名 → 连接 → 此设备的分流</strong>，点 <strong>编辑</strong>，选好模式再保存。想取消独立设置就选回「跟随全局」。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>哪些目标经过 AWG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>智能分流</td>
+<td>中国大陆和局域网 IPv4 走本地，其他公网 IPv4 走 AWG</td>
+</tr>
+<tr>
+<td>全部走 AWG</td>
+<td>默认将流量交给隧道，也适合无法导入大配置的设备</td>
+</tr>
+<tr>
+<td>仅指定地址走 AWG</td>
+<td>只有列表里的 IPv4 走 AWG，其余走本地</td>
+</tr>
+<tr>
+<td>仅指定地址走本地</td>
+<td>列表里的 IPv4 走本地，其余交给 AWG</td>
+</tr>
+</tbody>
+</table>
+<p>两种自定义模式都会替换智能分流的地址范围。填写 1 至 256 个 IPv4 地址或标准 CIDR 网段，每行一条，不填域名，网段合计不能覆盖全部 IPv4 地址。分流模式保留到隧道内部网关的路由，也会避开服务器自身的 IPv4 连接地址。例如选择「仅指定地址走本地」并填写下面两行，就只指定这一段局域网和一个公网地址走本地。</p>
+<pre><code class="language-text">192.168.1.0/24
+223.5.5.5
+</code></pre>
+<h2 id="导入-amneziavpn">导入 AmneziaVPN</h2>
+<ol>
+<li>设备详情里点 <strong>下载通用 .conf</strong>。在 AmneziaVPN 中点「+」从文件导入，也可使用 <strong>复制 vpn:// 链接</strong> 后从剪贴板添加。</li>
+<li>使用 Windows 版 AmneziaVPN 5.1.1.10 时，选通用文件。旧的多行配置或 <code>-linux.conf</code> 可能只会保留最后一行 <code>AllowedIPs</code>。后者专供 Linux 的 awg-quick 使用。</li>
+<li>断开旧连接，选刚导入的配置连接。为便于核对，先不要叠加应用自己的分隔隧道规则。</li>
+</ol>
+<p>面板通过配置中的 <code>AllowedIPs</code> 写入路由。应用显示「分隔隧道已禁用」只反映应用自己的开关。分流表较大时，可以在面板上<a href="quick-start.html">轮播二维码</a>，用支持连续扫码的 AmneziaVPN 导入完整配置。仅通过 SSH 访问的面板也能使用此方式。</p>
+<h2 id="检查国内外流量">检查国内外流量</h2>
+<p>在 <strong>路由 → 路由检测</strong> 选择这台设备，分别输入两个示例地址。使用智能分流时，<code>223.5.5.5</code> 预期走本地，<code>8.8.8.8</code> 预期走 AWG。检测按面板最新配置推算，不能证明设备已经导入。</p>
+<p>Windows 连接后可在 PowerShell 查看系统选中的接口，比较两条结果中的 <code>InterfaceAlias</code>。前者应指向本机网络，后者应指向 AWG 隧道。测试时留意其他 VPN、系统代理和虚拟网卡的影响。</p>
+<pre><code class="language-powershell">Find-NetRoute -RemoteIPAddress 223.5.5.5
+Find-NetRoute -RemoteIPAddress 8.8.8.8
+</code></pre>
+<h2 id="为什么有些国内网站仍走-awg">为什么有些国内网站仍走 AWG</h2>
+<p>分流判断的是目标 IPv4。域名解析结果、境外 CDN 或应用代理都会影响实际路径。服务器上的限速、阻止和统计只覆盖进隧道的流量。当前隧道仅转发 IPv4，IPv6 仍由隧道拦截。</p>
+<p>面板内置 <a href="https://github.com/ipverse/country-ip-blocks/blob/master/country/cn/ipv4-aggregated.txt">ipverse 中国大陆 IPv4 分配表</a>（CC0），每天检查更新。更新失败时继续使用有效缓存或内置表，地址表变化也需要重新导出并导入才能应用到设备。</p>
+
+      </article>
+      <nav class="pager" aria-label="翻页"><a rel="prev" href="clients.html"><small>← 上一页</small>客户端与限额</a>
+<a rel="next" href="exits.html"><small>下一页 →</small>出口与负载均衡</a></nav>
+      <footer>AWG 使用文档 <a href="#top">返回顶部 ↑</a></footer>
+    </main>
+    <aside>
+      <nav aria-label="本页目录">
+        <h2>本页目录</h2>
+        <a href="#所有设备默认智能分流">所有设备默认智能分流</a>
+<a href="#跟随全局和智能分流有什么区别">跟随全局和智能分流有什么区别</a>
+<a href="#单独设置一台设备">单独设置一台设备</a>
+<a href="#导入-amneziavpn">导入 AmneziaVPN</a>
+<a href="#检查国内外流量">检查国内外流量</a>
+<a href="#为什么有些国内网站仍走-awg">为什么有些国内网站仍走 AWG</a>
+      </nav>
+      <a href="#top">返回顶部 ↑</a>
+    </aside>
+  </div>
+  <dialog id="search" aria-label="搜索文档">
+    <div class="query">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" autocomplete="off" aria-label="搜索关键词" placeholder="搜索功能、命令或问题">
+      <button class="close" aria-label="关闭搜索">取消</button>
+    </div>
+    <div id="matches"></div>
+    <div class="hint"><span role="status"></span><span>↑ ↓ 选择　Enter 打开　Esc 关闭</span></div>
+  </dialog>
+  <dialog id="viewer" aria-label="查看面板截图"><button class="close" aria-label="关闭图片">×</button></dialog>
+</body>
+</html>

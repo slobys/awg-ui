@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="sky" x1=".2" y1="0" x2=".75" y2="1">
+      <stop stop-color="#299fff"/>
+      <stop offset=".52" stop-color="#086df8"/>
+      <stop offset="1" stop-color="#2140d7"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".02" cy="0" r=".86">
+      <stop stop-color="#53e4ff" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#179fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peak" x1=".5" y1="0" x2=".5" y2="1">
+      <stop offset=".54" stop-color="#fff"/>
+      <stop offset=".75" stop-color="#dcefff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".16" y1=".92" x2=".83" y2=".16">
+      <stop stop-color="#64ebff"/>
+      <stop offset="1" stop-color="#94ffe5"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#sky)"/>
+  <rect width="128" height="128" rx="30" fill="url(#light)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M23 94 54 34Q61 20 68 34L99 94" stroke="url(#peak)" stroke-width="15"/>
+    <path d="M48 94C62 65 84 91 104 52" stroke="url(#wave)" stroke-width="15"/>
+  </g>
+</svg>

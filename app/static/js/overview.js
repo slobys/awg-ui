@@ -52,6 +52,7 @@ function connectionGuide(direct) {
   }
   if (setupHidden) return `<button class="btn ghost setup-show" id="setup-toggle">${symbol("devices")} ${esc(t("setup.show"))}</button>`;
   firstDevice = c?.public_key || null;
+  const split = (c?.split || S.client_split || { mode: "smart" }).mode;
   const step = (n, title, hint) => {
     const current = c ? 2 : 1;
     return `<li${n === current ? ' aria-current="step"' : ""}>
@@ -62,15 +63,16 @@ function connectionGuide(direct) {
     <div class="setup-intro">
       <div class="setup-label">${symbol("devices", 23)} ${esc(t("setup.label"))}</div>
       <h2 id="setup-title">${esc(t(c ? "setup.resume" : "setup.start"))}</h2>
-      <p>${esc(c ? t("setup.ready", { name: c.name || c.ip }) : t(direct ? "setup.direct" : "setup.custom"))}</p>
+      <p>${esc(c ? t(split === "full" ? "setup.ready" : "split.ready", { name: c.name || c.ip })
+        : t(split === "full" ? (direct ? "setup.direct" : "setup.custom") : "split." + split + "_hint"))}</p>
       <div class="setup-actions">
-        <button class="btn primary" id="setup-start">${c ? "" : symbol("add", 18)}${esc(t(c ? "setup.open" : "setup.create"))}</button>
+        <button class="btn primary" id="setup-start">${c ? "" : symbol("add", 18)}${esc(t(c ? (split === "full" ? "setup.open" : "split.open") : "setup.create"))}</button>
         <button class="btn ghost" id="setup-toggle">${esc(t("setup.hide"))}</button>
       </div>
     </div>
     <ol class="setup-steps">
       ${step(1, "setup.create", "setup.device")}
-      ${step(2, "setup.import", "setup.scan")}
+      ${step(2, "setup.import", split === "full" ? "setup.scan" : "split.import")}
       ${step(3, "setup.enable", "setup.check")}
     </ol>
   </section>`;

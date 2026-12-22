@@ -3,6 +3,12 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
+## 1.26.4 — 2026-12-22
+
+- Added smart IPv4 routing to exported profiles. Mainland China and LAN destinations use the local network by default. Choose a global policy or override it per device.
+- Added a universal configuration file, a Linux awg-quick variant and multi-frame AmneziaVPN QR import for large profiles, including on SSH-only panels.
+- Linked the panel and README to the [AWG user guide](https://slobys.github.io/awg-ui/). Reimport the profile on each device to apply routing changes.
+
 ## 1.26.3 — 2026-12-22
 
 - Updated the AWG icon across sign-in, navigation, shared profiles, installed apps and Telegram cards.
