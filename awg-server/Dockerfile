@@ -21,7 +21,7 @@ RUN git init -q . && git remote add origin https://github.com/amnezia-vpn/amnezi
  && test "$(git rev-parse HEAD)" = "${AWG_GO_SHA}"
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/amneziawg-go .
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS awg-tools
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS awg-tools
 ARG AWG_TOOLS_SHA
 RUN apk add --no-cache git build-base linux-headers
 WORKDIR /src
@@ -32,7 +32,7 @@ RUN git init -q . && git remote add origin https://github.com/amnezia-vpn/amnezi
  && install -D -m 0755 /src/src/wg /out/awg \
  && install -D -m 0755 /src/src/wg-quick/linux.bash /out/awg-quick
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 LABEL maintainer="AWG Router" \
       org.opencontainers.image.source="https://github.com/slobys/awg-ui"
 # iproute2 — awg-quick (ip link … type amneziawg, маршруты), iptables — NAT клиентов в start.sh, nftables — правила
