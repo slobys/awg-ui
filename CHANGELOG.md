@@ -3,7 +3,7 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
-## 1.26.3 — unreleased
+## 1.26.3 — 2026-12-22
 
 - Updated the AWG icon across sign-in, navigation, shared profiles, installed apps and Telegram cards.
 
