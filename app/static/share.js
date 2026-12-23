@@ -150,23 +150,16 @@ function render() {
       <div class="section-head"><h2>${esc(t("share.conn"))}</h2></div>
       <div class="panel panel-pad">
         ${cfg ? `
-        <ol class="share-steps"><li>${esc(t("share.step1"))}</li><li>${esc(t(large ? "split.file_hint" : "share.step2"))}</li></ol>
+        <ol class="share-steps"><li>${esc(t("share.step1"))}</li><li>${esc(profileImportHint(cfg, large ? "split.file_hint" : "share.step2"))}</li></ol>
         <div class="connect${large ? " split-file" : ""}">
           ${large ? "" : `<div class="qr-box">${qrImage(cfg.conf)}</div>`}
           <div class="connect-actions">
             ${profileDownloads(cfg, "s", large)}
-            <button class="btn" id="s-link">${esc(t("cl.copy_link"))}</button>
-            <button class="btn ghost" id="s-copy">${esc(t("cl.copy_conf"))}</button>
-            <details class="small"><summary>${esc(t("cl.show_conf"))}</summary><pre class="code" dir="ltr">${esc(cfg.conf)}</pre></details>
           </div>
         </div>` : `<div class="notice">${esc(t("share.no_config"))}</div>`}
       </div>
     </section>`;
-  if (cfg) {
-    bindProfileDownloads(cfg, "s", $("#main"));
-    $("#s-link").onclick = () => copyText(cfg.link);
-    $("#s-copy").onclick = () => copyText(cfg.conf);
-  }
+  if (cfg) bindProfileDownloads(cfg, "s", $("#main"));
 }
 
 async function load(first) {

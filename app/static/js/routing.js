@@ -532,7 +532,7 @@ function viewRouting() {
         <label class="field"><span>${esc(t("tr.address"))}</span><input type="text" id="t-ip" data-field="trace_ip" dir="ltr" placeholder="${esc(t("tr.address_ph"))}"></label>
         <button class="btn primary" type="submit">${esc(t("btn.check"))}</button>
       </form>
-      <div id="trace-out" class="trace-out"></div>
+      <div id="trace-out" class="trace-out" aria-live="polite"></div>
     </div>
   </section>`;
 }
@@ -600,9 +600,15 @@ bind.routing = () => {
       routingDraft = null; toast(t("toast.rules_saved")); reconnectToast(r); await refresh();
     } catch (e) { toast(e.message, true); markField(e, $("#main")); }
   };
-  $("#trace-form").onsubmit = async (e) => {
+  const traceForm = $("#trace-form"), out = $("#trace-out");
+  let traceRequest = 0;
+  traceForm.oninput = traceForm.onchange = () => {
+    traceRequest++;
+    out.replaceChildren();
+  };
+  traceForm.onsubmit = async (e) => {
     e.preventDefault();
-    const out = $("#trace-out");
+    const request = ++traceRequest;
     // пустое поле — ошибка панели на её языке, а не подсказка браузера на его языке (Л7.18)
     if (!$("#t-ip").value.trim()) {
       out.innerHTML = `<p class="err">${esc(t("err.ip_or_domain"))}</p>`; markField({ field: "trace_ip" }, $("#trace-form"));
@@ -611,14 +617,20 @@ bind.routing = () => {
     out.innerHTML = `<span class="muted">${esc(t("probe.checking"))}</span>`;
     try {
       const r = await api("POST", "trace", { client: $("#t-client").value, ip: $("#t-ip").value.trim(), device: true });
-      if (r.via_tunnel === false) {
-        out.textContent = t("split.local", { ip: r.ip });
-        return;
-      }
-      out.innerHTML = `<div>${esc(r.via_tunnel ? t("split.tunnel", { ip: r.ip }) : t("split.manual"))}</div>
-        <div>${th("tr.result", { exit: effChip(r.effective, r.result) })}</div>
-        <ol>${r.steps.map((s) => `<li>${esc(tm(s))}</li>`).join("")}</ol>`;
-    } catch (err) { out.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+      if (request !== traceRequest || !out.isConnected) return;
+      const paths = r.device_routes || [r];
+      out.innerHTML = paths.map(({ip, via_tunnel}) => {
+        const key = via_tunnel == null ? "split.manual" : via_tunnel ? "split.tunnel" : "split.local";
+        return `<div>${esc(t(key, {ip}))}</div>`;
+      }).join("");
+      if (r.via_tunnel === false) return;
+      // Detailed server rules apply only to the first DNS answer.
+      const address = paths.length > 1 ? `<bdi>${esc(r.ip)}</bdi> · ` : "";
+      out.insertAdjacentHTML("beforeend", `<div>${address}${th("tr.result", { exit: effChip(r.effective, r.result) })}</div>
+        <ol>${r.steps.map((s) => `<li>${esc(tm(s))}</li>`).join("")}</ol>`);
+    } catch (err) {
+      if (request === traceRequest) out.innerHTML = `<p class="err">${esc(err.message)}</p>`;
+    }
   };
 };
 /* как часто обновлять списки: «Сохранить» появляется, когда число изменили; Enter — тоже сохранить */

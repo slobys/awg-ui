@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import bisect
 import functools
+import hashlib
 import ipaddress
 import logging
 import re
@@ -50,11 +51,14 @@ def _parse_cn(text: str) -> lists.Nets:
     entries = [s.strip() for s in text.splitlines() if s.strip() and not s.startswith("#")]
     if not 4000 <= len(entries) <= 20000:
         raise ValueError("incomplete country list")
+    # Do not reparse validated entries with the permissive free-form list parser.
+    prefixes = []
     for item in entries:
         net = ipaddress.IPv4Network(item)
-        if net.prefixlen < 8 or not net.is_global:
+        if str(net) != item or net.prefixlen < 8 or not net.is_global:
             raise ValueError("unexpected country prefix")
-    nets = lists.parse_cidrs("\n".join(entries))
+        prefixes.append(net)
+    nets = lists.merge([prefixes])
     if len(nets) < 4000 or not 300_000_000 < nets.addresses < 400_000_000:
         raise ValueError("unexpected country coverage")
     return nets
@@ -71,6 +75,14 @@ def country() -> lists.Nets:
     return _parse_cn(BUNDLED.read_text(encoding="ascii"))
 
 
+@functools.lru_cache(maxsize=1)
+def country_tag(cn: lists.Nets) -> str:
+    """Identify the effective prefixes, independent of cache file timestamps."""
+    digest = hashlib.sha256(cn.starts)
+    digest.update(cn.ends)
+    return digest.hexdigest()
+
+
 def refresh_country() -> None:
     # Download only the fixed source. Refuse truncated bodies and retain the last good file.
     text, framed = lists._fetch_direct(SOURCE, limit=512 * 1024)
@@ -78,7 +90,10 @@ def refresh_country() -> None:
         raise ValueError("incomplete country download")
     current = country()
     new = _parse_cn(text)
-    if abs(new.addresses - current.addresses) > current.addresses // 20 or len(new) < len(current) * 0.9:
+    # Count both removed and added addresses. Equal-size replacements must
+    # not hide a large routing change behind an unchanged total.
+    changed = 2 * lists.merge([current, new]).addresses - current.addresses - new.addresses
+    if changed > current.addresses // 20 or len(new) < len(current) * 0.9:
         raise ValueError("unexpected change in country coverage")
     domains.write_atomic(str(CACHE), text)
     country.cache_clear()

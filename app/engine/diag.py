@@ -54,10 +54,14 @@ class DiagMixin:
         return t.pid, nftgen.mark_for(eff)
 
     def resolve_name(self, pk: str | None, host: str) -> tuple[str, str]:
+        ips, via = self.resolve_addresses(pk, host)
+        return ips[0], via
+
+    def resolve_addresses(self, pk: str | None, host: str) -> tuple[list[str], str]:
         """Адрес имени для «Проверки маршрута» — тем путём, которым пойдёт DNS клиента: через его выход
         по умолчанию (запрос к 1.1.1.1 / 8.8.8.8 с меткой выхода), а не резолвером хоста. Местный DNS в РФ,
         КНР и Иране подменяет ответы для закрытых сайтов, и проверка показывала бы путь к чужому адресу.
-        → (IPv4, выход: "direct" | "up:<id>"). Блок или нет сервера — исключение (вызывающий берёт резолвер хоста)."""
+        → (список IPv4, выход: "direct" | "up:<id>"). Блок или нет сервера — исключение (вызывающий берёт резолвер хоста)."""
         st = self.store.snapshot()
         out = self.default_out(st, pk)
         eff = self.resolve(out, st)
@@ -76,7 +80,7 @@ class DiagMixin:
         ips = self.dns_via_mark(t, mark, host)
         if not ips:
             raise system.SysError(Msg("tr.no_dns_path"))
-        return ips[0], via
+        return ips, via
 
     @staticmethod
     def dns_via_mark(t, mark: int, host: str) -> list[str]:

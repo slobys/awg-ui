@@ -172,13 +172,9 @@ def share_data(req, token):
         bad("err.share_gone", 404)
     # Let an open personal page notice changed device routes on its next poll
     # without transferring the entire smart profile every minute.
-    rule = store.peek(lambda st: split.policy(st, pk))
-    version = json.dumps(rule, sort_keys=True)
-    if rule["mode"] == "smart":
-        try:
-            version += str(split.CACHE.stat().st_mtime_ns)
-        except OSError:
-            version += "bundled"
+    rule, host = store.peek(lambda st: (split.policy(st, pk), engine.srv.client_host(st, pk)))
+    country = split.country_tag(split.country()) if rule["mode"] == "smart" else None
+    version = json.dumps([rule, host, engine.srv._dns_live(), country], sort_keys=True)
     tag = hashlib.sha256(version.encode()).hexdigest()[:20]
     d = share_info(token, config=not status_only)
     if d is None:

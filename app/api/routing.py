@@ -90,17 +90,21 @@ def trace(req):
     client = body.get("client") or None
     if client is not None and not isinstance(client, str):
         bad("err.bad_client_key")
-    result = trace_target(client, str(body.get("ip", "")).strip())
-    if body.get("device") is True:
+    device = body.get("device") is True
+    result = trace_target(client, str(body.get("ip", "")).strip(), all_ips=device)
+    if device:
+        ips = result.pop("resolved_ips", None)
         st = store.snapshot()
         if not client or client in st.get("keys", {}):
             mode, nets, _ = engine.srv.device_routes(st, client)
             result["via_tunnel"] = split.contains(nets, result["ip"])
             result["split_mode"] = mode
+            if ips:
+                result["device_routes"] = [{"ip": ip, "via_tunnel": split.contains(nets, ip)} for ip in ips]
     return result
 
 
-def trace_target(client: str | None, ip: str) -> dict:
+def trace_target(client: str | None, ip: str, *, all_ips: bool = False) -> dict:
     """Куда пойдёт трафик до IP или домена (из панели и из Telegram)."""
     if ":" in ip:
         try:
@@ -114,11 +118,17 @@ def trace_target(client: str | None, ip: str) -> dict:
             # как разберёт имя DNS клиента — через его выход (resolve_name), а не DNS провайдера хоста
             if not checks.HOSTNAME_RE.fullmatch(ip.lower().rstrip(".")):
                 raise ValueError(ip)            # не имя в интернете (localhost и т. п.) — как раньше
-            resolved, via = engine.resolve_name(client if client and awgconf.KEY_RE.match(client) else None, ip)
+            pk = client if client and awgconf.KEY_RE.match(client) else None
+            if all_ips:
+                answers, via = engine.resolve_addresses(pk, ip)
+                resolved = answers[0]
+            else:
+                resolved, via = engine.resolve_name(pk, ip)
         except Exception:  # noqa: BLE001  — выхода нет, блок, демо: резолвер панели, как раньше
             try:
                 infos = socket.getaddrinfo(ip, None, socket.AF_INET)
-                resolved = infos[0][4][0]
+                answers = [info[4][0] for info in infos]
+                resolved = answers[0]
             except Exception:  # noqa: BLE001
                 try:
                     socket.getaddrinfo(ip, None, socket.AF_INET6)
@@ -137,6 +147,10 @@ def trace_target(client: str | None, ip: str) -> dict:
                 (Store.upstream(store.snapshot(), via[3:]) or {}).get("name", via)
             res["steps"].insert(0, Msg("tr.resolved_via", host=ip, ip=resolved, via=name))
         res["ip"] = resolved
+        if all_ips:
+            # The server-side trace above describes the first answer only.
+            # Preserve resolver order and remove duplicate TCP/UDP records.
+            res["resolved_ips"] = list(dict.fromkeys(answers))
         return res
     try:
         res = engine.trace(client, ip)

@@ -82,9 +82,16 @@
 <li>只有某个出口失败时，点 <strong>检查</strong>。再核对备用策略、限额、代理的 UDP 支持及凭据是否有效。</li>
 <li>仅大文件下载卡住时，记录原值后尝试调整 MTU，重新导入并复测。</li>
 </ul>
+<h2 id="amneziavpn-粘贴密钥后报错-900">AmneziaVPN 粘贴密钥后报错 900</h2>
+<p>如果点「继续」后提示「配置不包含任何用于连接服务器的容器和凭据」，先尝试从文件导入。Windows 版 AmneziaVPN 5.1.1.10 的「插入密钥」最多接收 32,767 个字符。智能分流的 <code>vpn://</code> 链接通常更长，粘贴后会丢失末尾内容。</p>
+<ol>
+<li>打开 <strong>客户端 → 设备名 → 连接</strong> 或个人下载页。v1.26.5 起，长密钥可点 <strong>下载 AmneziaVPN 配置 .vpn</strong>。v1.26.4 请选 <strong>下载通用 .conf</strong>。两者都保留分流设置。</li>
+<li>在 AmneziaVPN 点 <strong>+</strong>，向下滚动到「从备份还原」下方的 <strong>包含连接配置的文件</strong>，选中刚下载的文件。</li>
+<li>如果文件也报错，请重新下载通用 <code>.conf</code>，确认选中的是配置文件。个人链接需要在浏览器中打开。排查时请勿发送密钥或配置内容。</li>
+</ol>
 <h2 id="没有智能分流或导入后没变化">没有智能分流或导入后没变化</h2>
 <p>「全局客户端分流」从 v1.26.4 开始提供。旧版本请先<a href="maintenance.html">检查更新</a>。升级后查看设备是否跟随全局，再下载并导入最新配置。旧配置不会自动同步。</p>
-<p>使用 AmneziaVPN 时选通用 <code>.conf</code> 或 <code>vpn://</code>。较大的配置也能用 AmneziaVPN 应用内的扫码器<a href="quick-start.html">连续扫码导入</a>。停在第一张时，检查是否点了「开始轮播」。系统相机只适合扫描个人下载页链接。Windows 设备可以按<a href="split.html">智能分流验证步骤</a>检查真实接口。</p>
+<p>使用 AmneziaVPN 时选 <code>.vpn</code> 或通用 <code>.conf</code>。较大的配置也能用 AmneziaVPN 应用内的扫码器<a href="quick-start.html">连续扫码导入</a>。停在第一张时，检查是否点了「开始轮播」。系统相机只适合扫描个人下载页链接。Windows 设备可以按<a href="split.html">智能分流验证步骤</a>检查真实接口。</p>
 <h2 id="找不到-linux-headers-或模块安装失败">找不到 linux-headers 或模块安装失败</h2>
 <p>在 <strong>服务器 → AmneziaWG 引擎</strong> 查看安装日志。遇到 <code>Unable to locate package linux-headers-…</code> 时，先确认当前运行的内核及对应头文件是否可用。</p>
 <pre><code class="language-bash">uname -r
@@ -106,6 +113,7 @@ apt-cache policy &quot;linux-headers-$(uname -r)&quot;
 <a href="#浏览器提示证书警告">浏览器提示证书警告</a>
 <a href="#设备一直离线">设备一直离线</a>
 <a href="#在线但网站打不开">在线但网站打不开</a>
+<a href="#amneziavpn-粘贴密钥后报错-900">AmneziaVPN 粘贴密钥后报错 900</a>
 <a href="#没有智能分流或导入后没变化">没有智能分流或导入后没变化</a>
 <a href="#找不到-linux-headers-或模块安装失败">找不到 linux-headers 或模块安装失败</a>
 <a href="#更新后如何反馈问题">更新后如何反馈问题</a>

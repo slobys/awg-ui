@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 ## 连接第一台设备
 
 1. 登录面板，打开 **客户端 → 添加客户端**，给设备取个名字。
-2. 点设备名，下载 `.conf` 文件。使用 AmneziaVPN 时也可复制 `vpn://` 链接导入。
+2. 点设备名，下载通用 `.conf`。AmneziaVPN 可粘贴短 `vpn://` 链接，长密钥请下载 `.vpn` 导入。
 3. 在设备上连接，访问一个网站，再回面板查看在线状态。只用一台服务器时，保留默认出口「直连」即可。
 
 从 v1.26.4 开始，新导出的配置默认启用[智能分流](https://slobys.github.io/awg-ui/split.html)。中国大陆和局域网 IPv4 走本地，其他公网 IPv4 走 AWG。升级后，请重新下载并导入配置。
@@ -37,7 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 
 ### 如果出了问题
 
-- 设备一直离线时核对 UDP 端口。分流配置过大时，AmneziaVPN 可用通用文件或 `vpn://` 链接导入。
+- 设备一直离线时核对 UDP 端口。AmneziaVPN 粘贴 `vpn://` 报错 900 时，点「+ → 包含连接配置的文件」，选择通用 `.conf` 或 `.vpn`。
 - 客户端无法访问 `100.100.100.200`、`168.63.129.16` 等云服务专用地址。默认的容器隔离仍允许使用 AmneziaDNS。
 
 旧安装要改用本仓库时，先备份，再运行 `AWGR_REPO=slobys/awg-ui awg-router update`。如需回退，将下面的 `vX.Y.Z` 换成实际版本标签，以 root 身份运行。

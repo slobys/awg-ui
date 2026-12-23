@@ -81,6 +81,8 @@ async function firstRun(browser, url, smart = false) {
   assert.equal(await page.textContent("#first-status"), "等待设备连接");
   if (smart) {
     const image = page.locator("#modal .qr");
+    assert.ok((await page.locator("#c-vpn.primary").boundingBox()).y < (await page.locator("#c-dl").boundingBox()).y);
+    assert.ok(await page.locator("#c-link").isHidden());
     const shareCode = await image.getAttribute("src");
     assert.ok(await page.locator(".qr-play").isHidden());
     assert.equal(await page.textContent(".qr-heading strong"), "个人链接");
@@ -258,8 +260,18 @@ async function splitRouting(browser, url, withCompactProfile) {
   };
   const readDownload = async (p, selector) => {
     const [dl] = await Promise.all([p.waitForEvent("download"), p.click(selector)]);
-    assert.match(dl.suggestedFilename(), selector.endsWith("-linux") ? /^\d{8}-linux\.conf$/ : /^\d{8}\.conf$/);
+    const expected = selector.endsWith("-vpn") ? /^\d{8}\.vpn$/ : selector.endsWith("-linux") ? /^\d{8}-linux\.conf$/ : /^\d{8}\.conf$/;
+    assert.match(dl.suggestedFilename(), expected);
     return require("node:fs").readFileSync(await dl.path(), "utf8");
+  };
+  const checkShortLink = async (p, id) => {
+    assert.equal(await p.locator(`#${id}-vpn`).count(), 0);
+    await p.evaluate(() => { window.copyText = text => { window.testCopied = text; }; });
+    await p.click(`#${id}-link`);
+    const key = await p.evaluate(() => window.testCopied);
+    assert.ok(key.startsWith("vpn://") && key.length <= 32767);
+    const doc = JSON.parse(require("node:zlib").inflateSync(Buffer.from(key.slice(6), "base64url").subarray(4)));
+    assert.ok(JSON.parse(doc.containers[0].awg.last_config).config === await readDownload(p, `#${id}-dl`));
   };
   try {
     assert.deepEqual(base.client_split, {mode: "smart"});
@@ -267,6 +279,22 @@ async function splitRouting(browser, url, withCompactProfile) {
     await page.click('[data-tab="routing"]');
     await trace("223.5.5.5", /本地网络/);
     await trace("8.8.8.8", /AWG 隧道/);
+    // The same name may have answers on both sides of the split.
+    await page.route("**/api/trace", async route => {
+      const ip = route.request().postDataJSON().ip;
+      if (ip !== "mixed.example") return route.continue();
+      await route.fulfill({json: {ip: "223.5.5.5", via_tunnel: false, device_routes: [
+        {ip: "223.5.5.5", via_tunnel: false}, {ip: "8.8.8.8", via_tunnel: true}
+      ]}});
+    });
+    await page.fill("#t-ip", "mixed.example");
+    await page.click("#trace-form button");
+    await page.waitForSelector("#trace-out div");
+    assert.match(await page.textContent("#trace-out"), /223\.5\.5\.5.*本地网络.*8\.8\.8\.8.*AWG 隧道/);
+    await page.selectOption("#t-client", pk);
+    assert.equal(await page.textContent("#trace-out"), "");
+    await page.selectOption("#t-client", "");
+    await page.unroute("**/api/trace");
     for (const lang of ["en", "fa", "ru", "zh"]) {
       await page.setViewportSize({width: 360, height: 780});
       await page.selectOption("#lang-top", lang);
@@ -309,8 +337,22 @@ async function splitRouting(browser, url, withCompactProfile) {
     await page.evaluate(() => { window.copyText = text => { window.testCopied = text; }; });
     await page.click("#c-copy");
     assert.ok(await page.evaluate(text => window.testCopied === text, profile));
+    // Qt Quick's TextField truncates longer pasted keys, including the vpn:// prefix in the limit.
+    assert.deepEqual(await page.evaluate(() => [32766, 32767, 32768].map(n => {
+      const el = document.createElement("div");
+      el.innerHTML = profileDownloads({conf: "short", link: "vpn://" + "a".repeat(n - 6)}, "test", true);
+      return [!!el.querySelector("#test-vpn.primary"), !!el.querySelector(":scope > #test-link")];
+    })), [[false, true], [false, true], [true, false]]);
+    assert.match(await page.textContent("#c-conn .first-local"), /截断.*包含连接配置的文件.*\.vpn/);
+    const key = await readDownload(page, "#c-vpn");
+    assert.ok(key.startsWith("vpn://") && key.length > 32767);
+    assert.ok(await page.locator("#c-link").isHidden());
+    await page.click("#c-conn summary");
+    assert.match(await page.textContent("#c-link"), /无法粘贴/);
     await page.click("#c-link");
-    const packed = Buffer.from((await page.evaluate(() => window.testCopied)).slice(6), "base64url");
+    assert.ok(await page.evaluate(text => window.testCopied === text, key));
+    await page.click("#c-conn summary");
+    const packed = Buffer.from(key.slice(6), "base64url");
     const doc = JSON.parse(require("node:zlib").inflateSync(packed.subarray(4)));
     const native = JSON.parse(doc.containers[0].awg.last_config);
     assert.ok(native.config === profile && native.allowed_ips.join(", ") === ips.join(", "));
@@ -358,8 +400,19 @@ async function splitRouting(browser, url, withCompactProfile) {
     await share.goto(new URL(path, url).href);
     const shared = await readDownload(share, "#s-dl");
     assert.ok(shared === profile);
+    assert.ok(await readDownload(share, "#s-vpn") === key);
+    assert.ok(await share.locator("#s-link").isHidden());
+    assert.match(await share.textContent(".share-steps"), /截断.*包含连接配置的文件.*\.vpn/);
     assert.ok(await readDownload(share, "#s-linux") === linux);
     assert.equal(await share.locator(".qr").count(), 0);
+    await share.setViewportSize({width: 320, height: 844});
+    for (const lang of ["en", "ru", "fa", "zh"]) {
+      await share.selectOption("#lang-top", lang);
+      assert.match(await share.textContent("#s-vpn"), /AmneziaVPN.*\.vpn/);
+      await share.click(".connect-actions summary");
+      assert.ok(await share.evaluate(() => [...document.querySelectorAll("html, .connect-actions, .connect-actions .btn, .share-steps")]
+        .every(el => el.scrollWidth <= el.clientWidth + 1)), lang);
+    }
     await share.evaluate(() => load(false));
     assert.ok(await share.evaluate(() => !!D.config?.conf));
     await page.click('#c-view [data-v="route"]');
@@ -370,15 +423,18 @@ async function splitRouting(browser, url, withCompactProfile) {
     await share.waitForSelector(".connect .qr");
     assert.equal(await share.locator("#s-linux").count(), 0);
     assert.ok((await readDownload(share, "#s-dl")).includes("AllowedIPs = 0.0.0.0/0, ::/0"));
+    await checkShortLink(share, "s");
     await share.close();
     await page.click('#c-view [data-v="connect"]');
     await page.waitForSelector("#c-conn .qr");
     assert.ok((await readDownload(page, "#c-dl")).includes("AllowedIPs = 0.0.0.0/0, ::/0"));
     assert.equal(await page.locator("#c-linux").count(), 0);
+    await checkShortLink(page, "c");
     await page.click("#c-pane-connect [data-edit-split]");
     await save("inherit");
     await page.waitForSelector("#c-conn .split-file");
     assert.ok((await readDownload(page, "#c-dl")) === profile);
+    assert.ok(await readDownload(page, "#c-vpn") === key);
     await page.click("#c-pane-connect [data-edit-split]");
     await save("full");
     await page.waitForSelector("#c-conn .qr");

@@ -838,10 +838,11 @@ dialog #toasts { top: 12px; bottom: auto; }
   .connect.first-connect { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .first-connect .connect-actions { display: contents; }
   .first-local { order: -3; }
-  .first-connect #c-dl { order: -2; }
+  .first-connect #c-vpn, .first-connect #c-dl { order: -2; }
   .first-scan { order: -1; margin-top: 6px; }
 }
 /* конфиг целиком, без прокрутки: длинные строки переносятся (копируется и скачивается текст без переносов) */
+.connect-actions details .btn { margin-top: 8px; white-space: normal; text-align: start; max-width: 100%; }
 .connect-actions details pre { margin-top: 8px; max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .qr-box { margin-inline: auto; } }
 .manage-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--rule); }

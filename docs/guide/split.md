@@ -47,8 +47,8 @@
 
 ## 导入 AmneziaVPN
 
-1. 设备详情里点 **下载通用 .conf**。在 AmneziaVPN 中点「+」从文件导入，也可使用 **复制 vpn:// 链接** 后从剪贴板添加。
-2. 使用 Windows 版 AmneziaVPN 5.1.1.10 时，选通用文件。旧的多行配置或 `-linux.conf` 可能只会保留最后一行 `AllowedIPs`。后者专供 Linux 的 awg-quick 使用。
+1. 设备详情里下载 **AmneziaVPN 配置 .vpn** 或 **通用 .conf**。前者保存完整的 `vpn://` 密钥，避免长链接粘贴时被截断而出现[错误 900](faq.md)。没有 `.vpn` 按钮时直接用通用文件。
+2. 在 Windows 版 AmneziaVPN 中点「+」，下滑到 **包含连接配置的文件**，选择下载的文件。请勿选择 `-linux.conf`，它专供 Linux 的 awg-quick 使用，AmneziaVPN 5.1.1.10 可能只会保留最后一行 `AllowedIPs`。
 3. 断开旧连接，选刚导入的配置连接。为便于核对，先不要叠加应用自己的分隔隧道规则。
 
 面板通过配置中的 `AllowedIPs` 写入路由。应用显示「分隔隧道已禁用」只反映应用自己的开关。分流表较大时，可以在面板上[轮播二维码](quick-start.md)，用支持连续扫码的 AmneziaVPN 导入完整配置。仅通过 SSH 访问的面板也能使用此方式。
@@ -57,12 +57,21 @@
 
 在 **路由 → 路由检测** 选择这台设备，分别输入两个示例地址。使用智能分流时，`223.5.5.5` 预期走本地，`8.8.8.8` 预期走 AWG。检测按面板最新配置推算，不能证明设备已经导入。
 
-Windows 连接后可在 PowerShell 查看系统选中的接口，比较两条结果中的 `InterfaceAlias`。前者应指向本机网络，后者应指向 AWG 隧道。测试时留意其他 VPN、系统代理和虚拟网卡的影响。
+在 Windows 上，先断开 AmneziaVPN，记录本地出口，再连接新导入的配置重复测试。测试时暂停其他 VPN 和代理，避免叠加规则。在 PowerShell 比较两条结果中的 `InterfaceAlias`。智能分流生效后，前者应指向以太网或 Wi-Fi，后者应指向 AWG 隧道。
 
 ```powershell
 Find-NetRoute -RemoteIPAddress 223.5.5.5
 Find-NetRoute -RemoteIPAddress 8.8.8.8
 ```
+
+想检查某个网站，在 PowerShell 运行下面两行。第一行查看国内测试站，第二行查看境外测试站。每次请求都会显示网站看到的出口 IP 和本次实际连接的目标 IP。
+
+```powershell
+curl.exe -q -4 --noproxy "*" -sS --max-time 10 -w "\n目标 IPv4 = %{remote_ip}\n" https://ipv4.ddnspod.com/
+curl.exe -q -4 --noproxy "*" -sS --max-time 10 -w "\n目标 IPv4 = %{remote_ip}\n" https://api.ipify.org/
+```
+
+把**目标 IPv4** 填进面板「路由检测」，再用同一个地址运行 `Find-NetRoute -RemoteIPAddress 目标IPv4`。域名可能解析到多个地址，面板会逐个列出本次查询的分流结果，服务器出口详情对应第一条地址。只看两个网站显示的出口 IP 不同，无法排除上游软路由已在分流。
 
 ## 为什么有些国内网站仍走 AWG
 

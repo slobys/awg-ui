@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 ## 连接第一台设备
 
 1. 登录面板，打开 **客户端 → 添加客户端**，给设备取个名字。
-2. 点设备名，下载 `.conf` 文件。使用 AmneziaVPN 时也可复制 `vpn://` 链接导入。
+2. 点设备名，下载通用 `.conf`。AmneziaVPN 可粘贴短 `vpn://` 链接，长密钥请下载 `.vpn` 导入。
 3. 在设备上连接，访问一个网站，再回面板查看在线状态。只用一台服务器时，保留默认出口「直连」即可。
 
 从 v1.26.4 开始，新导出的配置默认启用[智能分流](https://slobys.github.io/awg-ui/split.html)。中国大陆和局域网 IPv4 走本地，其他公网 IPv4 走 AWG。升级后，请重新下载并导入配置。
@@ -35,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/slobys/awg-ui/main/install.sh | bas
 <details>
 <summary>English · Quick start, troubleshooting and rollback</summary>
 
-Run the installation command above as root on Ubuntu 20.04+ or Debian 11+ (x86_64 or arm64). Save the full panel URL and password. Add one client per device. Import a `.conf` file or a `vpn://` link in AmneziaVPN and connect.
+Run the installation command above as root on Ubuntu 20.04+ or Debian 11+ (x86_64 or arm64). Save the full panel URL and password. Add one client per device. In AmneziaVPN, import a `.conf` or `.vpn` file or paste a short `vpn://` key, then connect.
 
 > **Firewall:** Allow the AWG UDP port, the panel TCP port for public HTTPS, and TCP 80 for HTTP certificate validation and renewal. Check both the host and cloud firewall.
 

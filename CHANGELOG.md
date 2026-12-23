@@ -3,6 +3,12 @@
 Panels compare their version with the latest GitHub release and show "update available" when
 it grows, so every user-visible change gets a new version.
 
+## 1.26.5 — 2026-12-23
+
+- Offer a complete `.vpn` download on the client and personal pages when a key exceeds the AmneziaVPN paste limit. Short keys, QR import and universal `.conf` files remain available.
+- Show the predicted route for each IPv4 address returned by a domain lookup. Changing the device or target clears stale results.
+- Reject unexpected changes in the mainland China prefix list and refresh open personal pages when the effective routes, endpoint or DNS change.
+
 ## 1.26.4 — 2026-12-22
 
 - Added smart IPv4 routing to exported profiles. Mainland China and LAN destinations use the local network by default. Choose a global policy or override it per device.

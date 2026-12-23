@@ -130,17 +130,22 @@
 </code></pre>
 <h2 id="导入-amneziavpn">导入 AmneziaVPN</h2>
 <ol>
-<li>设备详情里点 <strong>下载通用 .conf</strong>。在 AmneziaVPN 中点「+」从文件导入，也可使用 <strong>复制 vpn:// 链接</strong> 后从剪贴板添加。</li>
-<li>使用 Windows 版 AmneziaVPN 5.1.1.10 时，选通用文件。旧的多行配置或 <code>-linux.conf</code> 可能只会保留最后一行 <code>AllowedIPs</code>。后者专供 Linux 的 awg-quick 使用。</li>
+<li>设备详情里下载 <strong>AmneziaVPN 配置 .vpn</strong> 或 <strong>通用 .conf</strong>。前者保存完整的 <code>vpn://</code> 密钥，避免长链接粘贴时被截断而出现<a href="faq.html">错误 900</a>。没有 <code>.vpn</code> 按钮时直接用通用文件。</li>
+<li>在 Windows 版 AmneziaVPN 中点「+」，下滑到 <strong>包含连接配置的文件</strong>，选择下载的文件。请勿选择 <code>-linux.conf</code>，它专供 Linux 的 awg-quick 使用，AmneziaVPN 5.1.1.10 可能只会保留最后一行 <code>AllowedIPs</code>。</li>
 <li>断开旧连接，选刚导入的配置连接。为便于核对，先不要叠加应用自己的分隔隧道规则。</li>
 </ol>
 <p>面板通过配置中的 <code>AllowedIPs</code> 写入路由。应用显示「分隔隧道已禁用」只反映应用自己的开关。分流表较大时，可以在面板上<a href="quick-start.html">轮播二维码</a>，用支持连续扫码的 AmneziaVPN 导入完整配置。仅通过 SSH 访问的面板也能使用此方式。</p>
 <h2 id="检查国内外流量">检查国内外流量</h2>
 <p>在 <strong>路由 → 路由检测</strong> 选择这台设备，分别输入两个示例地址。使用智能分流时，<code>223.5.5.5</code> 预期走本地，<code>8.8.8.8</code> 预期走 AWG。检测按面板最新配置推算，不能证明设备已经导入。</p>
-<p>Windows 连接后可在 PowerShell 查看系统选中的接口，比较两条结果中的 <code>InterfaceAlias</code>。前者应指向本机网络，后者应指向 AWG 隧道。测试时留意其他 VPN、系统代理和虚拟网卡的影响。</p>
+<p>在 Windows 上，先断开 AmneziaVPN，记录本地出口，再连接新导入的配置重复测试。测试时暂停其他 VPN 和代理，避免叠加规则。在 PowerShell 比较两条结果中的 <code>InterfaceAlias</code>。智能分流生效后，前者应指向以太网或 Wi-Fi，后者应指向 AWG 隧道。</p>
 <pre><code class="language-powershell">Find-NetRoute -RemoteIPAddress 223.5.5.5
 Find-NetRoute -RemoteIPAddress 8.8.8.8
 </code></pre>
+<p>想检查某个网站，在 PowerShell 运行下面两行。第一行查看国内测试站，第二行查看境外测试站。每次请求都会显示网站看到的出口 IP 和本次实际连接的目标 IP。</p>
+<pre><code class="language-powershell">curl.exe -q -4 --noproxy &quot;*&quot; -sS --max-time 10 -w &quot;\n目标 IPv4 = %{remote_ip}\n&quot; https://ipv4.ddnspod.com/
+curl.exe -q -4 --noproxy &quot;*&quot; -sS --max-time 10 -w &quot;\n目标 IPv4 = %{remote_ip}\n&quot; https://api.ipify.org/
+</code></pre>
+<p>把<strong>目标 IPv4</strong> 填进面板「路由检测」，再用同一个地址运行 <code>Find-NetRoute -RemoteIPAddress 目标IPv4</code>。域名可能解析到多个地址，面板会逐个列出本次查询的分流结果，服务器出口详情对应第一条地址。只看两个网站显示的出口 IP 不同，无法排除上游软路由已在分流。</p>
 <h2 id="为什么有些国内网站仍走-awg">为什么有些国内网站仍走 AWG</h2>
 <p>分流判断的是目标 IPv4。域名解析结果、境外 CDN 或应用代理都会影响实际路径。服务器上的限速、阻止和统计只覆盖进隧道的流量。当前隧道仅转发 IPv4，IPv6 仍由隧道拦截。</p>
 <p>面板内置 <a href="https://github.com/ipverse/country-ip-blocks/blob/master/country/cn/ipv4-aggregated.txt">ipverse 中国大陆 IPv4 分配表</a>（CC0），每天检查更新。更新失败时继续使用有效缓存或内置表，地址表变化也需要重新导出并导入才能应用到设备。</p>

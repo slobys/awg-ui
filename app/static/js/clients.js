@@ -627,22 +627,17 @@ function editClient(pk, section = null) {
         <div class="connect${first ? " first-connect" : ""}${large ? " split-file" : ""}">
           ${scan ? splitQrControls() : qr ? `<div class="qr-box">${qr}</div>` : ""}
           <div class="connect-actions">
-            ${large ? `<div class="first-method first-local"><strong>${esc(t("split.file"))}</strong><p>${esc(t("share.step1"))} ${esc(t(scan ? "split.import" : "split.file_hint"))}</p></div>`
+            ${large ? `<div class="first-method first-local"><strong>${esc(t("split.file"))}</strong><p>${esc(t("share.step1"))} ${esc(profileImportHint(cfg, scan ? "split.import" : "split.file_hint"))}</p></div>`
               : first ? `<div class="first-method first-scan"><strong>${esc(t("setup.other"))}</strong><p>${esc(t("setup.other_hint"))}</p></div>
               <div class="first-method first-local"><strong>${esc(t("setup.same"))}</strong><p>${esc(t("setup.same_hint"))}</p></div>`
               : `<p class="small muted" style="margin-top:0">${esc(t("cl.qr_hint"))}</p>`}
             ${profileDownloads(cfg, "c", first || large)}
-            <button class="btn" id="c-link">${esc(t("cl.copy_link"))}</button>
-            <button class="btn ghost" id="c-copy">${esc(t("cl.copy_conf"))}</button>
-            <details class="small"><summary>${esc(t("cl.show_conf"))}</summary><pre class="code" dir="ltr">${esc(cfg.conf)}</pre></details>
           </div>
         </div>
         ${first ? `<p class="small muted">${esc(t("setup.private"))}</p><p id="first-trouble" class="small muted">${esc(t("setup.trouble"))}</p>` : ""}`;
       if (first) updateConnectionStatus();
       bindProfileDownloads(cfg, "c", box);
       if (scan) pauseQr = bindSplitQr(box, frames, share);
-      $("#c-link", box).onclick = () => copyText(cfg.link);
-      $("#c-copy", box).onclick = () => copyText(cfg.conf);
     } catch (e) {
       if (request === configRequest) box.innerHTML = `<p class="err">${esc(e.message)}</p>`;
     }

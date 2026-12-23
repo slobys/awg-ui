@@ -61,6 +61,20 @@ class DeviceRoutesTest(unittest.TestCase):
                 self.assertEqual(split.contains(nets, ip), mode == "exclude")
             self.assertTrue(split.contains(nets, "10.0.0.1"))
 
+    def test_custom_maximum_and_exceptions(self):
+        # Each /32 has a local neighbour. The gateway and endpoint override the list.
+        entries = [f"9.9.{i}.1" for i in range(256)]
+        for mode in ("include", "exclude"):
+            rule = split.validate({"mode": mode, "networks": entries})
+            nets, routes = split.routes(rule, "9.9.0.1", "9.9.1.1")
+            self.assertTrue(split.contains(nets, "9.9.0.1"))
+            self.assertFalse(split.contains(nets, "9.9.1.1"))
+            for i in range(2, 256):
+                self.assertEqual(split.contains(nets, f"9.9.{i}.1"), mode == "include")
+                self.assertEqual(split.contains(nets, f"9.9.{i}.2"), mode == "exclude")
+            self.assertEqual(routes[-2:], ("::/1", "8000::/1"))
+            self.assertNotIn("0.0.0.0/0", routes)
+
     def test_invalid(self):
         for entries in (None, [], ["::/0"], ["1.1.1.1/8"], ["1.1.1.1\nPostUp=bad"], ["0.0.0.0/0"],
                         ["0.0.0.0/1", "128.0.0.0/1"], [42], ["8.8.8.8"] * 257, "8.8.8.8"):
@@ -69,6 +83,50 @@ class DeviceRoutesTest(unittest.TestCase):
         for obj in ([], None, {}, {"mode": "inherit"}, {"mode": "unknown"}):
             with self.assertRaises(ValueError):
                 split.validate(obj)
+
+    def test_smart_matches_an_independent_partition_of_all_ipv4(self):
+        # Compare the full address space, not just a few familiar test IPs.
+        gateway, endpoint = "10.8.1.1", "198.51.100.22"
+        local = [ipaddress.IPv4Network(x) for x in split.BUNDLED.read_text("ascii").splitlines()
+                 if x and not x.startswith("#")]
+        local += [ipaddress.IPv4Network(x) for x in split.LOCAL.split() + [endpoint]]
+        merged = ipaddress.collapse_addresses(local)
+        expected = []
+        cursor = 0
+        for block in merged:
+            start = int(block.network_address)
+            if cursor < start:
+                expected.append((cursor, start - 1))
+            cursor = int(block.broadcast_address) + 1
+        if cursor < 2**32:
+            expected.append((cursor, 2**32 - 1))
+        gw = int(ipaddress.IPv4Address(gateway))
+        expected.append((gw, gw))
+        cn = split._parse_cn(split.BUNDLED.read_text("ascii"))
+        with patch.object(split, "country", return_value=cn):
+            nets, routes = split.routes({"mode": "smart"}, gateway, endpoint)
+        self.assertTrue(sorted(expected) == list(zip(nets.starts, nets.ends)))
+        exported_v4 = [ipaddress.IPv4Network(s) for s in routes if ":" not in s]
+        self.assertEqual(sum(n.num_addresses for n in exported_v4), nets.addresses)
+        self.assertTrue(list(ipaddress.collapse_addresses(exported_v4)) == exported_v4)
+        self.assertTrue(lists.parse_nets(*routes).starts == nets.starts)
+        self.assertTrue(lists.parse_nets(*routes).ends == nets.ends)
+
+    def test_country_update_rejects_ambiguous_and_substituted_ranges(self):
+        original = split.BUNDLED.read_text("ascii")
+        # A dotted netmask is accepted by IPv4Network but the generic list parser
+        # used to consume only the first two digits of it.
+        with self.assertRaises(ValueError):
+            split._parse_cn(original + "8.8.8.0/255.255.255.0\n")
+        largest = max((ipaddress.IPv4Network(s) for s in original.splitlines() if s and s[0].isdigit()),
+                      key=lambda n: n.num_addresses)
+        swapped = original.replace(str(largest) + "\n", "") + "8.0.0.0/8\n"
+        with tempfile.TemporaryDirectory() as directory, patch.object(split, "CACHE", Path(directory) / "cn.txt"):
+            self.addCleanup(split.country.cache_clear)
+            split.country.cache_clear()
+            with patch.object(lists, "_fetch_direct", return_value=(swapped, True)), self.assertRaises(ValueError):
+                split.refresh_country()
+            self.assertFalse(split.CACHE.exists())
 
     def test_refresh_preserves_last_good_data_and_falls_back_offline(self):
         original = split.BUNDLED.read_text("ascii")
@@ -206,6 +264,77 @@ class SplitApiTest(unittest.TestCase):
         with self.assertRaises(web.HTTPError) as err:
             clients.put_client_split(Req(mode="full"), self.pk)
         self.assertEqual(err.exception.code, 404)
+
+    def test_global_by_device_matrix(self):
+        # A public CN target, a foreign target and a private target in this order.
+        probes = ["223.5.5.5", "8.8.8.8", "192.168.1.1"]
+        modes = {"smart": [False, True, False], "full": [True, True, True],
+                 "include": [True, False, False], "exclude": [False, True, True]}
+        for default in modes:
+            clients.put_global_split(Req(mode=default, networks=probes[:1]))
+            for override in (*modes, "inherit"):
+                with self.subTest(default=default, override=override):
+                    clients.put_client_split(Req(mode=override, networks=probes[:1]), self.pk)
+                    expected = default if override == "inherit" else override
+                    cfg = clients.user_config(Req(), self.pk)
+                    self.assertEqual(cfg["split_mode"], expected)
+                    self.assertTrue(cfg["conf"] == clients.share_data(Req(), self.token)["config"]["conf"])
+                    imported = self.check_amnezia_import(cfg)
+                    self.assertEqual([split.contains(imported, ip) for ip in probes], modes[expected])
+                    self.assertEqual([routing.trace(Req(ip=ip, device=True, client=self.pk))["via_tunnel"]
+                                      for ip in probes], modes[expected])
+                    self.assertEqual(split.policy(panel.store.snapshot())["mode"], default)
+
+    def test_mixed_domain_and_device_overrides(self):
+        local, remote = "223.5.5.5", "8.8.8.8"
+        req = Req(client=self.pk, ip="mixed.example", device=True)
+        infos = [(2, 1, 6, "", (ip, 0)) for ip in (local, local, remote)]
+        with patch("socket.getaddrinfo", return_value=infos):
+            for mode, networks, expected in (("inherit", [], [False, True]), ("smart", [], [False, True]),
+                                             ("full", [], [True, True]), ("include", [local], [True, False]),
+                                             ("exclude", [remote], [True, False])):
+                with self.subTest(mode=mode):
+                    clients.put_client_split(Req(mode=mode, networks=networks), self.pk)
+                    result = routing.trace(req)
+                    self.assertEqual(result["ip"], local)
+                    self.assertEqual(result["via_tunnel"], expected[0])
+                    self.assertEqual(result["device_routes"], [
+                        {"ip": local, "via_tunnel": expected[0]}, {"ip": remote, "via_tunnel": expected[1]}])
+            self.assertNotIn("device_routes", routing.trace(Req(ip="mixed.example")))
+        with patch.object(panel.engine, "resolve_addresses", return_value=([remote, local, remote], "direct")), \
+                patch("socket.getaddrinfo") as fallback:
+            result = routing.trace(Req(ip="mixed.example", device=True))
+            fallback.assert_not_called()
+            self.assertEqual(result["device_routes"], [{"ip": remote, "via_tunnel": True},
+                                                       {"ip": local, "via_tunnel": False}])
+
+    def test_share_tag_follows_effective_routes(self):
+        req = Req()
+        req.headers = {"X-Status-Only": "1"}
+
+        def tag():
+            return clients.share_data(req, self.token)["split_tag"]
+
+        first = tag()
+        with patch.object(panel.engine.srv, "client_host", return_value="198.51.100.17"):
+            self.assertNotEqual(first, tag())
+        with patch.object(panel.engine.srv, "_dns_live", return_value="10.31.0.1"):
+            self.assertNotEqual(first, tag())
+        with tempfile.TemporaryDirectory() as directory, patch.object(split, "CACHE", Path(directory) / "cn.txt"):
+            self.addCleanup(split.country.cache_clear)
+            original = split.BUNDLED.read_text("ascii")
+            split.CACHE.write_text(original)
+            split.country.cache_clear()
+            self.assertEqual(first, tag())
+            split.CACHE.write_text(original + "8.8.8.0/24\n")
+            split.country.cache_clear()
+            self.assertNotEqual(first, tag())
+        clients.put_client_split(Req(mode="full"), self.pk)
+        own = tag()
+        clients.put_global_split(Req(mode="include", networks=["1.1.1.1"]))
+        self.assertEqual(own, tag())
+        clients.put_client_split(Req(mode="inherit"), self.pk)
+        self.assertNotEqual(own, tag())
 
     def test_invalid_api_and_backup(self):
         with self.assertRaises(web.HTTPError):
